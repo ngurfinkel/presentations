@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Editor backups
+*.swp
+*.swo
+*~
+
+# Headless-Chrome / verification artifacts (regeneratable)
+verify-*.png
+verify-*.pdf
+vfy-*.png
+spot-*.png
+cover-v*.png
+
+# Comparison page screenshots (the source HTML stays; regenerate previews via Chrome)
+_diagram-compare/preview*.png
