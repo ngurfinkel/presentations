@@ -57,7 +57,9 @@
      RESET + BASE
      ============================================================ */
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+  /* Proximity (not mandatory) so tall slides remain freely scrollable —
+     mandatory snap traps the user on the slide top when content > 100vh. */
+  html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
   body {
     margin: 0;
     font-family: var(--display);
@@ -80,11 +82,16 @@
   .slide {
     min-height: 100vh;
     scroll-snap-align: start;
+    /* Don't force snap on tall slides — let users scroll past freely. */
+    scroll-snap-stop: normal;
     display: grid;
     place-items: center;
-    padding: 88px var(--rail-tight) 80px;
+    padding: 56px var(--rail-tight) 56px;
     position: relative;
   }
+  /* When a slide's content exceeds the viewport, give the content room
+     at the top instead of vertically centering (which pushes it off-screen). */
+  .slide.tall { place-items: start center; padding-top: 64px; }
   .slide-inner {
     width: 100%;
     max-width: var(--max);
@@ -274,13 +281,13 @@
     display: grid;
     grid-template-columns: repeat(13, 1fr);
     gap: 0;
-    margin-top: var(--space-7);
+    margin-top: var(--space-5);
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
     background: var(--paper-2);
   }
   .ribbon-cell {
-    padding: 18px 12px 16px;
+    padding: 12px 10px 12px;
     border-right: 1px solid var(--rule);
     position: relative;
   }
@@ -308,29 +315,81 @@
 
   /* Role grid */
   .role-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-    margin-top: var(--space-7);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
   }
   @media (max-width: 720px) { .role-grid { grid-template-columns: 1fr; } }
   .role-card {
-    display: grid; grid-template-columns: 64px 1fr; gap: 18px;
-    padding: 22px 24px;
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+    padding: 18px 22px;
     border: 1px solid var(--rule);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--paper-2);
     box-shadow: var(--shadow-soft);
   }
   .role-mono {
-    width: 56px; height: 56px;
+    width: 48px; height: 48px;
     display: grid; place-items: center;
     background: var(--paper); color: var(--ink);
     border: 1px solid var(--rule-strong);
-    border-radius: 14px;
-    font-family: var(--display); font-size: 28px; font-weight: 700;
+    border-radius: 12px;
+    font-family: var(--display); font-size: 24px; font-weight: 700;
     letter-spacing: -.04em;
   }
-  .role-name { font-size: var(--t-5); font-weight: 700; letter-spacing: -.025em; margin: 2px 0 4px; }
-  .role-desc { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.5; margin: 6px 0 10px; }
+  .role-name { font-size: var(--t-4); font-weight: 700; letter-spacing: -.025em; margin: 0 0 2px; }
+  .role-desc { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.5; margin: 6px 0 4px; }
+
+  /* Compact horizontal handoff flow — replaces the tall sequence diagram on slide 6.
+     Shows planner → worker → judge → repair → worker → judge → DONE in one line. */
+  .role-flow {
+    margin-top: var(--space-5);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px;
+    justify-content: center;
+  }
+  .role-flow-step {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px;
+    font-family: var(--mono); font-size: var(--t-2); font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .role-flow-step.done {
+    border-color: var(--ok); color: var(--ok); background: var(--ok-soft);
+  }
+  .role-flow-edge {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 70px;
+    height: 24px;
+  }
+  .role-flow-edge::before {
+    content: ""; position: absolute; left: 0; right: 6px; top: 50%;
+    height: 1px; background: var(--ink-mute);
+  }
+  .role-flow-edge::after {
+    content: ""; position: absolute; right: 0; top: 50%;
+    width: 0; height: 0; transform: translateY(-50%);
+    border-left: 6px solid var(--ink-mute);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+  .role-flow-edge.fail::before, .role-flow-edge.fail::after { background: var(--risk); border-left-color: var(--risk); }
+  .role-flow-edge.pass::before, .role-flow-edge.pass::after { background: var(--ok); border-left-color: var(--ok); }
+  .role-flow-edge-label {
+    position: relative;
+    background: var(--paper);
+    padding: 0 6px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+  .role-flow-edge.fail .role-flow-edge-label { color: var(--risk); }
+  .role-flow-edge.pass .role-flow-edge-label { color: var(--ok); }
 
   /* Two-column compare */
   .compare {
@@ -366,16 +425,16 @@
 
   /* Concept-map (slide 3) */
   .concept-grid {
-    display: grid; grid-template-columns: 1fr; gap: 14px;
-    margin-top: var(--space-7);
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+    margin-top: var(--space-6);
   }
   .concept-row {
     display: grid;
     grid-template-columns: minmax(180px, 0.9fr) minmax(180px, 0.6fr) 1.6fr;
     gap: 22px;
-    padding: 18px 22px;
+    padding: 14px 22px;
     border: 1px solid var(--rule);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--paper-2);
     align-items: start;
   }
@@ -401,7 +460,7 @@
   /* Three walls (stat slide) */
   .walls {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
   }
   .wall {
     padding: 26px 26px 28px;
@@ -423,8 +482,8 @@
 
   /* Verdict layout */
   .verdict-grid {
-    display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px;
-    margin-top: var(--space-7);
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
   }
   @media (max-width: 880px) { .verdict-grid { grid-template-columns: 1fr; } }
   .tree {
@@ -441,25 +500,25 @@
 
   /* Validation slide layout */
   .validation-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-    margin-top: var(--space-7);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
   }
   @media (max-width: 880px) { .validation-grid { grid-template-columns: 1fr; } }
   .durable-list { display: grid; gap: 10px; }
   .durable {
     display: grid;
-    grid-template-columns: 60px 1fr;
-    gap: 16px;
-    padding: 18px 22px;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
     border: 1px solid var(--rule);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--paper-2);
   }
   .durable .badge {
     display: grid; place-items: center;
-    width: 60px; height: 60px;
-    border-radius: 12px;
-    font-family: var(--mono); font-size: 18px; font-weight: 600;
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    font-family: var(--mono); font-size: 16px; font-weight: 600;
     background: var(--paper); color: var(--ink);
     border: 1px solid var(--rule-strong);
   }
@@ -498,13 +557,13 @@
   .risk-pat { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
 
   /* Slide 1 (cover) */
-  .cover { padding-top: 110px; padding-bottom: 110px; }
+  .cover { padding-top: 96px; padding-bottom: 96px; }
   .cover-meta {
     display: flex; gap: 12px; flex-wrap: wrap;
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
   .cover-foot {
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
     display: grid; gap: var(--space-4);
   }
   .cover-glow {
@@ -516,18 +575,20 @@
 
   /* Self-evolution slide */
   .evo-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-    margin-top: var(--space-7);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
   }
   @media (max-width: 880px) { .evo-grid { grid-template-columns: 1fr; } }
   .evo-card {
-    padding: 24px 26px;
+    padding: 18px 20px;
     border: 1px solid var(--rule);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--paper-2);
     box-shadow: var(--shadow-soft);
   }
-  .evo-card h4 { font-size: var(--t-5); margin-bottom: 8px; letter-spacing: -.02em; }
+  .evo-card h4 { font-size: var(--t-4); margin-bottom: 8px; letter-spacing: -.02em; }
+  .evo-card .code-anchor { padding: 14px 16px; font-size: 12px; line-height: 1.55; }
+  .evo-card .code-anchor pre { font-size: 12px; }
   .evo-flow { display: flex; align-items: center; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
   .evo-step {
     font-family: var(--mono); font-size: 11px;
@@ -535,6 +596,36 @@
     background: rgba(14,17,22,.04); color: var(--ink);
   }
   .evo-arrow { color: var(--ink-mute); font-family: var(--mono); }
+
+  /* ============================================================
+     INLINE DIAGRAM CONTAINER
+     The D2-rendered SVGs ship with explicit width/height attrs
+     (e.g. 706×866 for the sequence diagram) — they would overflow
+     the viewport without these constraints. We force aspect-preserving
+     fit-to-box so each diagram lives inside ~60% of the screen height.
+     ============================================================ */
+  .diagram-wrap {
+    margin-top: var(--space-5);
+    display: flex;
+    justify-content: center;
+  }
+  .diagram-wrap-inner {
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .diagram-wrap svg {
+    max-width: 100% !important;
+    max-height: 60vh !important;
+    width: auto !important;
+    height: auto !important;
+    display: block;
+    margin: 0 auto;
+  }
+  /* Slide 7 (system architecture) is wide-aspect — give it more breathing room. */
+  .diagram-wrap.wide .diagram-wrap-inner { max-width: 1100px; }
+  .diagram-wrap.wide svg { max-height: 55vh !important; }
 
   /* Ask block (slide 10) */
   .ask {
@@ -784,39 +875,34 @@
     <div class="eyebrow">Prior art → where it lives in our code</div>
     <h2 class="display-3">We are not inventing the loop. We are adapting it for hardware.</h2>
     <p class="body" style="margin-top:var(--space-5);">
-      Every primitive in <span class="mono">ralph_core/</span> traces back to a published practitioner pattern.
-      The contribution is the IoT-specific pack: HIL, OTSN contracts, fleet-safety risk classes, MCP self-evolution.
+      Every primitive in <span class="mono">ralph_core/</span> traces back to a published pattern. The contribution
+      is the IoT pack: HIL, OTSN contracts, fleet-safety risk classes, MCP self-evolution.
     </p>
     <div class="concept-grid">
       <div class="concept-row">
         <div class="who">Karpathy<span class="who-meta">LLM Wiki gist</span></div>
-        <div class="idea">A persistent, LLM-maintained markdown wiki that compounds across runs instead of being re-derived per query.</div>
+        <div class="idea">Persistent LLM-maintained wiki that compounds across runs instead of being re-derived.</div>
         <div class="where">ralph_core/tools/evolution.py · WikiProposal<br>packs/augury_iot/wiki_targets.yaml</div>
       </div>
       <div class="concept-row">
         <div class="who">Huntley · Carson<span class="who-meta">"Ralph" loop · Compound Product</span></div>
-        <div class="idea">Pick next task → fresh context → work → check → append progress → repeat. State on disk; agent is amnesiac.</div>
+        <div class="idea">Pick next task → fresh context → work → check → repeat. State on disk; agent is amnesiac.</div>
         <div class="where">ralph_core/phase_machine.py · loop.py<br>state/&lt;task.id&gt;/{prd,events,evidence}</div>
       </div>
       <div class="concept-row">
         <div class="who">Anthropic<span class="who-meta">Effective harnesses · Managed Agents</span></div>
-        <div class="idea">Brain / hands / session split. Test ratchet. Append-only event log makes the run recoverable.</div>
+        <div class="idea">Brain / hands / session split. Test ratchet. Append-only event log makes runs recoverable.</div>
         <div class="where">ralph_core/tools/events.py · evidence.py<br>AGENTS.md · Test ratchet rule</div>
       </div>
       <div class="concept-row">
         <div class="who">Cursor<span class="who-meta">Scaling autonomous coding</span></div>
-        <div class="idea">Planner / Worker / Judge separation. Different roles can use different models, optimised independently.</div>
+        <div class="idea">Planner / Worker / Judge separation. Different roles, different models, optimised independently.</div>
         <div class="where">ralph_core/roles/{planner,worker,judge,repair}.py<br>packs/augury_iot/runner_policy.yaml</div>
       </div>
       <div class="concept-row">
         <div class="who">Osmani<span class="who-meta">Long-running Agents · Five patterns</span></div>
         <div class="idea">Checkpoint &amp; resume, delegated approval, memory layering, ambient processing, fleet orchestration.</div>
         <div class="where">phase-status.json · ApprovalStore<br>--resume · --approve · validation_matrix</div>
-      </div>
-      <div class="concept-row">
-        <div class="who">ccunpacked.dev<span class="who-meta">Visual lineage</span></div>
-        <div class="idea">Source-mapped exploration of Claude Code internals. The visual language for this deck draws on it.</div>
-        <div class="where">— design reference only</div>
       </div>
     </div>
   </div>
@@ -844,30 +930,24 @@
   <span class="tok-key">title</span>: <span class="tok-str">Port apus-installation-service to MP255</span>
   <span class="tok-key">pack</span>: <span class="tok-str">augury_iot</span>
   <span class="tok-key">platform</span>: <span class="tok-str">mp255-ulrpm</span>
-  <span class="tok-key">tags</span>: [<span class="tok-str">mp255, yocto, installation, otsn, hil, deploy-candidate</span>]
+  <span class="tok-key">tags</span>: [<span class="tok-str">mp255, yocto, installation, otsn, hil</span>]
 
   <span class="tok-key">repos</span>:
     <span class="tok-key">core</span>:
-      - { <span class="tok-key">name</span>: <span class="tok-str">augury-node</span>,                <span class="tok-key">role</span>: <span class="tok-str">platform-build</span>     }
-      - { <span class="tok-key">name</span>: <span class="tok-str">apus-installation-service</span>,  <span class="tok-key">role</span>: <span class="tok-str">installation-service</span> }
+      - { <span class="tok-key">name</span>: <span class="tok-str">augury-node</span>,                <span class="tok-key">role</span>: <span class="tok-str">platform-build</span>      }
+      - { <span class="tok-key">name</span>: <span class="tok-str">apus-installation-service</span>,  <span class="tok-key">role</span>: <span class="tok-str">installation-service</span>}
       - { <span class="tok-key">name</span>: <span class="tok-str">go-sdk-otsn</span>,                <span class="tok-key">role</span>: <span class="tok-str">otsn-contract</span>       }
       - { <span class="tok-key">name</span>: <span class="tok-str">halo-node</span>,                  <span class="tok-key">role</span>: <span class="tok-str">node-runtime</span>        }
 
-  <span class="tok-key">hil</span>:
-    <span class="tok-key">board_id</span>:   <span class="tok-str">local-mp255-bench-01</span>
-    <span class="tok-key">device_ip</span>:  <span class="tok-str">192.168.4.10</span>
-    <span class="tok-key">write_policy</span>: <span class="tok-str">hitl</span>          <span class="tok-cmt"># human approval required for any write</span>
+  <span class="tok-key">hil</span>: { <span class="tok-key">board_id</span>: <span class="tok-str">local-mp255-bench-01</span>, <span class="tok-key">device_ip</span>: <span class="tok-str">192.168.4.10</span>, <span class="tok-key">write_policy</span>: <span class="tok-str">hitl</span> }
 
   <span class="tok-key">done_criteria</span>:
     - <span class="tok-key">id</span>: <span class="tok-str">otsn-node-info-json</span>
-      <span class="tok-key">description</span>: <span class="tok-str">>
-        augury_node_info --json outputs valid JSON satisfying go-sdk-otsn NodeInfo shape.
-        Must implement --json flag parity with Node2.</span>
-      <span class="tok-key">evidence</span>: [<span class="tok-str">go_sdk_contract, hil_command</span>]
-      <span class="tok-key">test_class</span>: <span class="tok-str">tested_always</span>           <span class="tok-cmt"># bench runs this every iteration</span>
-      <span class="tok-key">test_id</span>: <span class="tok-str">otsn-node-info-json</span>
-      <span class="tok-key">classifier_inputs</span>: [<span class="tok-str">stderr, dmesg</span>]    <span class="tok-cmt"># what the classifier registry inspects on failure</span>
-      <span class="tok-key">risk_class</span>: <span class="tok-str">fleet_runtime_contract</span>
+      <span class="tok-key">description</span>: <span class="tok-str">augury_node_info --json must satisfy go-sdk-otsn NodeInfo shape</span>
+      <span class="tok-key">evidence</span>:          [<span class="tok-str">go_sdk_contract, hil_command</span>]
+      <span class="tok-key">test_class</span>:        <span class="tok-str">tested_always</span>          <span class="tok-cmt"># bench runs this every iteration</span>
+      <span class="tok-key">classifier_inputs</span>: [<span class="tok-str">stderr, dmesg</span>]         <span class="tok-cmt"># inputs to ClassifierRegistry on failure</span>
+      <span class="tok-key">risk_class</span>:        <span class="tok-str">fleet_runtime_contract</span>
     <span class="tok-cmt"># …six more criteria (apus-service, cloud-device, cloud-data-flowing, …)</span>
 
   <span class="tok-key">evolution</span>: { <span class="tok-key">wiki</span>: <span class="tok-num">true</span>, <span class="tok-key">mcp</span>: <span class="tok-num">true</span>, <span class="tok-key">harness</span>: <span class="tok-num">true</span> }
@@ -909,9 +989,9 @@
       <div class="ribbon-cell"><div class="ribbon-num">12</div><div class="ribbon-name">REPAIR</div></div>
       <div class="ribbon-cell" data-tier="evolve"><div class="ribbon-num">13</div><div class="ribbon-name">EVOLVE</div></div>
     </div>
-    <div class="eyebrow" style="margin-top:var(--space-7);">The pattern · every gate has the same shape</div>
-    <div style="margin-top:var(--space-6); display:flex; justify-content:center;">
-      <div style="max-width:900px; width:100%;">
+    <div class="eyebrow" style="margin-top:var(--space-5);">The pattern · every gate has the same shape</div>
+    <div class="diagram-wrap">
+      <div class="diagram-wrap-inner">
 <?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 768 242"><svg class="d2-921187319 d2-svg" width="768" height="242" viewBox="-25 -25 768 242"><rect x="-25.000000" y="-25.000000" width="768.000000" height="242.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
 .d2-921187319 .text-bold {
 	font-family: "d2-921187319-font-bold";
@@ -1030,7 +1110,7 @@
 <!-- ================================================================
      SLIDE 6 — FOUR ROLES, SEPARATED
 ================================================================ -->
-<section class="slide" id="s6">
+<section class="slide tall" id="s6">
   <div class="slide-inner fade">
     <div class="eyebrow">Roles · ralph_core/roles/</div>
     <h2 class="display-3">Worker can't grade itself. Each role is a separate module.</h2>
@@ -1068,122 +1148,25 @@
         <div>
           <div class="role-name">Repair</div>
           <span class="fileref">ralph_core/roles/repair.py</span> · <span class="fileref">ralph_core/classifiers/</span>
-          <p class="role-desc">Triages failures through a typed <span class="mono">ClassifierRegistry</span> — slot-scoped pattern matchers (<span class="mono">Common.*</span> · <span class="mono">BuildSystem.*</span> · <span class="mono">BoardProfile.*</span> · <span class="mono">Flash.*</span> · <span class="mono">Runtime.*</span>) that propose hypotheses with cited evidence and bounded retry caps. Never silently weakens tests.</p>
+          <p class="role-desc">Triages failures through a typed <span class="mono">ClassifierRegistry</span> — slot-scoped matchers (<span class="mono">Common · BuildSystem · BoardProfile · Flash · Runtime</span>) propose hypotheses with cited evidence. Never weakens tests silently.</p>
         </div>
       </div>
     </div>
-    <div class="eyebrow" style="margin-top:var(--space-7);">The handoff · what each role passes to the next</div>
-    <div style="margin-top:var(--space-6); display:flex; justify-content:center;">
-      <div style="max-width:900px; width:100%;">
-<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 706 866"><svg class="d2-3802404495 d2-svg" width="706" height="866" viewBox="-13 27 706 866"><rect x="-13.000000" y="27.000000" width="706.000000" height="866.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
-.d2-3802404495 .text {
-	font-family: "d2-3802404495-font-regular";
-}
-@font-face {
-	font-family: d2-3802404495-font-regular;
-	src: url("data:application/font-woff;base64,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");
-}
-.d2-3802404495 .text-italic {
-	font-family: "d2-3802404495-font-italic";
-}
-@font-face {
-	font-family: d2-3802404495-font-italic;
-	src: url("data:application/font-woff;base64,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");
-}]]></style><style type="text/css"><![CDATA[.shape {
-  shape-rendering: geometricPrecision;
-  stroke-linejoin: round;
-}
-.connection {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.blend {
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-		.d2-3802404495 .fill-N1{fill:#0A0F25;}
-		.d2-3802404495 .fill-N2{fill:#676C7E;}
-		.d2-3802404495 .fill-N3{fill:#9499AB;}
-		.d2-3802404495 .fill-N4{fill:#CFD2DD;}
-		.d2-3802404495 .fill-N5{fill:#DEE1EB;}
-		.d2-3802404495 .fill-N6{fill:#EEF1F8;}
-		.d2-3802404495 .fill-N7{fill:#FFFFFF;}
-		.d2-3802404495 .fill-B1{fill:#0D32B2;}
-		.d2-3802404495 .fill-B2{fill:#0D32B2;}
-		.d2-3802404495 .fill-B3{fill:#E3E9FD;}
-		.d2-3802404495 .fill-B4{fill:#E3E9FD;}
-		.d2-3802404495 .fill-B5{fill:#EDF0FD;}
-		.d2-3802404495 .fill-B6{fill:#F7F8FE;}
-		.d2-3802404495 .fill-AA2{fill:#4A6FF3;}
-		.d2-3802404495 .fill-AA4{fill:#EDF0FD;}
-		.d2-3802404495 .fill-AA5{fill:#F7F8FE;}
-		.d2-3802404495 .fill-AB4{fill:#EDF0FD;}
-		.d2-3802404495 .fill-AB5{fill:#F7F8FE;}
-		.d2-3802404495 .stroke-N1{stroke:#0A0F25;}
-		.d2-3802404495 .stroke-N2{stroke:#676C7E;}
-		.d2-3802404495 .stroke-N3{stroke:#9499AB;}
-		.d2-3802404495 .stroke-N4{stroke:#CFD2DD;}
-		.d2-3802404495 .stroke-N5{stroke:#DEE1EB;}
-		.d2-3802404495 .stroke-N6{stroke:#EEF1F8;}
-		.d2-3802404495 .stroke-N7{stroke:#FFFFFF;}
-		.d2-3802404495 .stroke-B1{stroke:#0D32B2;}
-		.d2-3802404495 .stroke-B2{stroke:#0D32B2;}
-		.d2-3802404495 .stroke-B3{stroke:#E3E9FD;}
-		.d2-3802404495 .stroke-B4{stroke:#E3E9FD;}
-		.d2-3802404495 .stroke-B5{stroke:#EDF0FD;}
-		.d2-3802404495 .stroke-B6{stroke:#F7F8FE;}
-		.d2-3802404495 .stroke-AA2{stroke:#4A6FF3;}
-		.d2-3802404495 .stroke-AA4{stroke:#EDF0FD;}
-		.d2-3802404495 .stroke-AA5{stroke:#F7F8FE;}
-		.d2-3802404495 .stroke-AB4{stroke:#EDF0FD;}
-		.d2-3802404495 .stroke-AB5{stroke:#F7F8FE;}
-		.d2-3802404495 .background-color-N1{background-color:#0A0F25;}
-		.d2-3802404495 .background-color-N2{background-color:#676C7E;}
-		.d2-3802404495 .background-color-N3{background-color:#9499AB;}
-		.d2-3802404495 .background-color-N4{background-color:#CFD2DD;}
-		.d2-3802404495 .background-color-N5{background-color:#DEE1EB;}
-		.d2-3802404495 .background-color-N6{background-color:#EEF1F8;}
-		.d2-3802404495 .background-color-N7{background-color:#FFFFFF;}
-		.d2-3802404495 .background-color-B1{background-color:#0D32B2;}
-		.d2-3802404495 .background-color-B2{background-color:#0D32B2;}
-		.d2-3802404495 .background-color-B3{background-color:#E3E9FD;}
-		.d2-3802404495 .background-color-B4{background-color:#E3E9FD;}
-		.d2-3802404495 .background-color-B5{background-color:#EDF0FD;}
-		.d2-3802404495 .background-color-B6{background-color:#F7F8FE;}
-		.d2-3802404495 .background-color-AA2{background-color:#4A6FF3;}
-		.d2-3802404495 .background-color-AA4{background-color:#EDF0FD;}
-		.d2-3802404495 .background-color-AA5{background-color:#F7F8FE;}
-		.d2-3802404495 .background-color-AB4{background-color:#EDF0FD;}
-		.d2-3802404495 .background-color-AB5{background-color:#F7F8FE;}
-		.d2-3802404495 .color-N1{color:#0A0F25;}
-		.d2-3802404495 .color-N2{color:#676C7E;}
-		.d2-3802404495 .color-N3{color:#9499AB;}
-		.d2-3802404495 .color-N4{color:#CFD2DD;}
-		.d2-3802404495 .color-N5{color:#DEE1EB;}
-		.d2-3802404495 .color-N6{color:#EEF1F8;}
-		.d2-3802404495 .color-N7{color:#FFFFFF;}
-		.d2-3802404495 .color-B1{color:#0D32B2;}
-		.d2-3802404495 .color-B2{color:#0D32B2;}
-		.d2-3802404495 .color-B3{color:#E3E9FD;}
-		.d2-3802404495 .color-B4{color:#E3E9FD;}
-		.d2-3802404495 .color-B5{color:#EDF0FD;}
-		.d2-3802404495 .color-B6{color:#F7F8FE;}
-		.d2-3802404495 .color-AA2{color:#4A6FF3;}
-		.d2-3802404495 .color-AA4{color:#EDF0FD;}
-		.d2-3802404495 .color-AA5{color:#F7F8FE;}
-		.d2-3802404495 .color-AB4{color:#EDF0FD;}
-		.d2-3802404495 .color-AB5{color:#F7F8FE;}.appendix text.text{fill:#0A0F25}.md{--color-fg-default:#0A0F25;--color-fg-muted:#676C7E;--color-fg-subtle:#9499AB;--color-canvas-default:#FFFFFF;--color-canvas-subtle:#EEF1F8;--color-border-default:#0D32B2;--color-border-muted:#0D32B2;--color-neutral-muted:#EEF1F8;--color-accent-fg:#0D32B2;--color-accent-emphasis:#0D32B2;--color-attention-subtle:#676C7E;--color-danger-fg:red;}.sketch-overlay-B1{fill:url(#streaks-darker-d2-3802404495);mix-blend-mode:lighten}.sketch-overlay-B2{fill:url(#streaks-darker-d2-3802404495);mix-blend-mode:lighten}.sketch-overlay-B3{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-B4{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-B5{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-B6{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-AA2{fill:url(#streaks-dark-d2-3802404495);mix-blend-mode:overlay}.sketch-overlay-AA4{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-AA5{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-AB4{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-AB5{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-N1{fill:url(#streaks-darker-d2-3802404495);mix-blend-mode:lighten}.sketch-overlay-N2{fill:url(#streaks-dark-d2-3802404495);mix-blend-mode:overlay}.sketch-overlay-N3{fill:url(#streaks-normal-d2-3802404495);mix-blend-mode:color-burn}.sketch-overlay-N4{fill:url(#streaks-normal-d2-3802404495);mix-blend-mode:color-burn}.sketch-overlay-N5{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-N6{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.sketch-overlay-N7{fill:url(#streaks-bright-d2-3802404495);mix-blend-mode:darken}.light-code{display: block}.dark-code{display: none}]]></style><g class="cGxhbm5lcg=="><g class="shape" ><rect x="12.000000" y="52.000000" width="100.000000" height="66.000000" stroke="#0D32B2" fill="#EDF0FD" class=" stroke-B1 fill-B5" style="stroke-width:2;" /></g><text x="62.000000" y="90.500000" fill="#0A0F25" class="text fill-N1" style="text-anchor:middle;font-size:16px">planner</text></g><g class="d29ya2Vy"><g class="shape" ><rect x="198.000000" y="52.000000" width="100.000000" height="66.000000" stroke="#0D32B2" fill="#EDF0FD" class=" stroke-B1 fill-B5" style="stroke-width:2;" /></g><text x="248.000000" y="90.500000" fill="#0A0F25" class="text fill-N1" style="text-anchor:middle;font-size:16px">worker</text></g><g class="anVkZ2U="><g class="shape" ><rect x="367.000000" y="52.000000" width="100.000000" height="66.000000" stroke="#0D32B2" fill="#EDF0FD" class=" stroke-B1 fill-B5" style="stroke-width:2;" /></g><text x="417.000000" y="90.500000" fill="#0A0F25" class="text fill-N1" style="text-anchor:middle;font-size:16px">judge</text></g><g class="cmVwYWly"><g class="shape" ><rect x="568.000000" y="52.000000" width="100.000000" height="66.000000" stroke="#0D32B2" fill="#EDF0FD" class=" stroke-B1 fill-B5" style="stroke-width:2;" /></g><text x="618.000000" y="90.500000" fill="#0A0F25" class="text fill-N1" style="text-anchor:middle;font-size:16px">repair</text></g><g class="KHBsYW5uZXIgLS0gKVswXQ=="><path d="M 62.000000 120.000000 L 62.000000 867.000000" stroke="#0D32B2" fill="none" class="connection stroke-B2" style="stroke-width:2;stroke-dasharray:12.000000,11.838767;" mask="url(#d2-3802404495)" /></g><g class="KHdvcmtlciAtLSApWzBd"><path d="M 248.000000 120.000000 L 248.000000 867.000000" stroke="#0D32B2" fill="none" class="connection stroke-B2" style="stroke-width:2;stroke-dasharray:12.000000,11.838767;" mask="url(#d2-3802404495)" /></g><g class="KGp1ZGdlIC0tIClbMF0="><path d="M 417.000000 120.000000 L 417.000000 867.000000" stroke="#0D32B2" fill="none" class="connection stroke-B2" style="stroke-width:2;stroke-dasharray:12.000000,11.838767;" mask="url(#d2-3802404495)" /></g><g class="KHJlcGFpciAtLSApWzBd"><path d="M 618.000000 120.000000 L 618.000000 867.000000" stroke="#0D32B2" fill="none" class="connection stroke-B2" style="stroke-width:2;stroke-dasharray:12.000000,11.838767;" mask="url(#d2-3802404495)" /></g><g class="KHBsYW5uZXIgLSZndDsgd29ya2VyKVswXQ=="><marker id="mk-d2-3802404495-101091269" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#8A8F99" class="connection" stroke-width="2" /> </marker><path d="M 64.000000 198.000000 L 244.000000 198.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-101091269)" mask="url(#d2-3802404495)" /><text x="155.000000" y="204.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">state/&lt;id&gt;/prd.json</text></g><g class="KHdvcmtlciAtJmd0OyB3b3JrZXIpWzBd"><path d="M 250.000000 278.000000 L 318.000000 278.000000 S 328.000000 278.000000 328.000000 288.000000 L 328.000000 313.000000 S 328.000000 323.000000 318.000000 323.000000 L 252.000000 323.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-101091269)" mask="url(#d2-3802404495)" /><text x="328.000000" y="306.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">writes evidence/</text></g><g class="KHdvcmtlciAtJmd0OyBqdWRnZSlbMF0="><path d="M 250.000000 403.000000 L 413.000000 403.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-101091269)" mask="url(#d2-3802404495)" /><text x="333.000000" y="409.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">ready for verdict</text></g><g class="KGp1ZGdlIC0mZ3Q7IHJlcGFpcilbMF0="><marker id="mk-d2-3802404495-294947772" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#B42318" class="connection" stroke-width="2" /> </marker><path d="M 419.000000 493.000000 L 614.000000 493.000000" stroke="#B42318" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-294947772)" mask="url(#d2-3802404495)" /><text x="517.500000" y="499.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">verdict.json — FAIL</text></g><g class="KHJlcGFpciAtJmd0OyB3b3JrZXIpWzBd"><marker id="mk-d2-3802404495-2325054339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#1E5BFF" class="connection" stroke-width="2" /> </marker><path d="M 616.000000 583.000000 L 252.000000 583.000000" stroke="#1E5BFF" fill="none" class="connection" style="stroke-width:2;stroke-dasharray:8.000000,7.892511;" marker-end="url(#mk-d2-3802404495-2325054339)" mask="url(#d2-3802404495)" /><text x="433.000000" y="589.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">repair-plan.md</text></g><g class="KHdvcmtlciAtJmd0OyBqdWRnZSlbMV0="><path d="M 250.000000 673.000000 L 413.000000 673.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-101091269)" mask="url(#d2-3802404495)" /><text x="332.500000" y="679.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">revised evidence</text></g><g class="KGp1ZGdlIC0mZ3Q7IGp1ZGdlKVswXQ=="><marker id="mk-d2-3802404495-2452961339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#0E7C3A" class="connection" stroke-width="2" /> </marker><path d="M 419.000000 753.000000 L 507.500000 753.000000 S 517.500000 753.000000 517.500000 763.000000 L 517.500000 788.000000 S 517.500000 798.000000 507.500000 798.000000 L 421.000000 798.000000" stroke="#0E7C3A" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-3802404495-2452961339)" mask="url(#d2-3802404495)" /><text x="517.500000" y="781.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">verdict.json — PASS → DONE</text></g><mask id="d2-3802404495" maskUnits="userSpaceOnUse" x="-13" y="27" width="706" height="866">
-<rect x="-13" y="27" width="706" height="866" fill="white"></rect>
-<rect x="90.000000" y="188.000000" width="130" height="21" fill="black"></rect>
-<rect x="272.000000" y="290.000000" width="112" height="21" fill="black"></rect>
-<rect x="277.000000" y="393.000000" width="112" height="21" fill="black"></rect>
-<rect x="456.000000" y="483.000000" width="123" height="21" fill="black"></rect>
-<rect x="381.000000" y="573.000000" width="104" height="21" fill="black"></rect>
-<rect x="276.000000" y="663.000000" width="113" height="21" fill="black"></rect>
-<rect x="425.000000" y="765.000000" width="185" height="21" fill="black"></rect>
-</mask></svg></svg>
-      </div>
+    <div class="eyebrow" style="margin-top:var(--space-5);">The handoff · what each role passes to the next</div>
+    <div class="role-flow">
+      <span class="role-flow-step">planner</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">prd.json</span></span>
+      <span class="role-flow-step">worker</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">evidence/</span></span>
+      <span class="role-flow-step">judge</span>
+      <span class="role-flow-edge fail"><span class="role-flow-edge-label">FAIL</span></span>
+      <span class="role-flow-step">repair</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">repair-plan.md</span></span>
+      <span class="role-flow-step">worker</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">revised</span></span>
+      <span class="role-flow-step">judge</span>
+      <span class="role-flow-edge pass"><span class="role-flow-edge-label">PASS</span></span>
+      <span class="role-flow-step done">DONE</span>
     </div>
     <p class="micro" style="margin-top:var(--space-6);">
       Per-role model selection lives in
@@ -1195,7 +1178,7 @@
 <!-- ================================================================
      SLIDE 7 — SYSTEM ARCHITECTURE
 ================================================================ -->
-<section class="slide" id="s7">
+<section class="slide tall" id="s7">
   <div class="slide-inner fade">
     <div class="eyebrow">Architecture · what makes up the system</div>
     <h2 class="display-3">Five pieces, one closed loop.</h2>
@@ -1204,8 +1187,8 @@
       <span class="mono">state/&lt;task-id&gt;/</span> is durable output. The repos and MCPs are what the harness can touch.
       Every line in the diagram is a file path or a deliberate read/write.
     </p>
-    <div style="margin-top:var(--space-7); display:flex; justify-content:center;">
-      <div style="max-width:900px; width:100%;">
+    <div class="diagram-wrap wide">
+      <div class="diagram-wrap-inner">
 <?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1804 861"><svg class="d2-1653372337 d2-svg" width="1804" height="861" viewBox="-25 -25 1804 861"><rect x="-25.000000" y="-25.000000" width="1804.000000" height="861.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
 .d2-1653372337 .text {
 	font-family: "d2-1653372337-font-regular";
@@ -1327,7 +1310,7 @@
 <!-- ================================================================
      SLIDE 8 — VALIDATION IS A CONTRACT
 ================================================================ -->
-<section class="slide" id="s8">
+<section class="slide tall" id="s8">
   <div class="slide-inner fade">
     <div class="eyebrow">Fleet safety · packs/augury_iot/validation_policy.yaml</div>
     <h2 class="display-3">Every behavior change ships through one of three durable paths — or it does not ship.</h2>
@@ -1413,7 +1396,7 @@
 <!-- ================================================================
      SLIDE 9 — A REAL VERDICT
 ================================================================ -->
-<section class="slide" id="s9">
+<section class="slide tall" id="s9">
   <div class="slide-inner fade">
     <div class="eyebrow">A real run · state/bench-apus-mp255-port/</div>
     <h2 class="display-3">The output of every run is a directory you can read.</h2>
@@ -1474,7 +1457,7 @@
 <!-- ================================================================
      SLIDE 10 — SELF-EVOLUTION
 ================================================================ -->
-<section class="slide" id="s10">
+<section class="slide tall" id="s10">
   <div class="slide-inner fade">
     <div class="eyebrow">Self-evolution · ralph_core/tools/evolution.py</div>
     <h2 class="display-3">Every run leaves Augury smarter — through reviewable PRs, not silent memory.</h2>
@@ -1487,48 +1470,17 @@
       <div class="evo-card">
         <span class="chip accent">Wiki evolution</span>
         <h4 style="margin-top:var(--space-3)">Facts become reviewed knowledge.</h4>
-        <p class="body" style="font-size:var(--t-2);">Drafts written under <span class="mono">state/&lt;id&gt;/drafts/wiki-proposal-&lt;slug&gt;.md</span> with required source evidence.</p>
-        <div class="code-anchor light" style="margin-top:var(--space-4)">
-<pre><span class="tok-key">@dataclass</span>
-<span class="tok-key">class</span> WikiProposal:
-    title: str
-    content: str
-    source_evidence: list[str]   <span class="tok-cmt"># required, non-empty</span>
-    target_repo: str = <span class="tok-str">""</span>
-    target_path: str = <span class="tok-str">""</span>
-    requires_approval: bool = <span class="tok-num">True</span>
-
-    <span class="tok-key">def</span> is_valid(self) <span class="tok-key">-&gt;</span> bool:
-        <span class="tok-cmt"># title, content, source_evidence non-empty</span></pre>
-        </div>
+        <p class="body" style="font-size:var(--t-2);">Drafted to <span class="mono">state/&lt;id&gt;/drafts/wiki-proposal-&lt;slug&gt;.md</span> with required source evidence — <span class="mono">WikiProposal</span> in <span class="mono">ralph_core/tools/evolution.py</span>.</p>
       </div>
       <div class="evo-card">
         <span class="chip accent">MCP evolution</span>
         <h4 style="margin-top:var(--space-3)">Missing primitives become tool proposals.</h4>
-        <p class="body" style="font-size:var(--t-2);">If the worker shells out to SSH, scrapes Jenkins, or pokes a lab instrument three times, it proposes a primitive in the right place — domain-separated, never a junk drawer.</p>
-        <div class="mcp-topology" style="margin-top:var(--space-3); display:grid; grid-template-columns:1fr 1fr; gap:var(--space-2); font-size:11px;">
-          <span class="chip mono"><span class="chip-dot" style="background:var(--accent)"></span>node-dev-mcp</span>
-          <span class="chip mono"><span class="chip-dot" style="background:var(--accent)"></span>ep-dev-mcp</span>
-          <span class="chip mono"><span class="chip-dot" style="background:var(--ok)"></span>nightly-rack-mcp</span>
-          <span class="chip mono"><span class="chip-dot" style="background:var(--ok)"></span>ep-jig-mcp</span>
-          <span class="chip mono" style="grid-column:1 / -1;"><span class="chip-dot" style="background:var(--warn)"></span>lab-signal-gear &nbsp;<span style="color:var(--ink-mute)">— shared library, in-process</span></span>
-          <span class="chip mono" style="grid-column:1 / -1;"><span class="chip-dot"></span>augury-iot-mcp &nbsp;<span style="color:var(--ink-mute)">— upstream facts, production</span></span>
-        </div>
-        <div class="code-anchor light" style="margin-top:var(--space-4)">
-<pre><span class="tok-key">@dataclass</span>
-<span class="tok-key">class</span> MCPToolProposal:
-    tool_name: str
-    description: str
-    safety_class: str        <span class="tok-cmt"># "autonomous" | "hitl_gated"</span>
-    testable: bool           <span class="tok-cmt"># must be True</span>
-    source_evidence: list[str]
-    requires_approval: bool = <span class="tok-num">True</span></pre>
-        </div>
+        <p class="body" style="font-size:var(--t-2);">When the worker shells out repeatedly, it proposes a primitive in the right place — domain-separated, never a junk drawer. Targets: <span class="mono">node-dev-mcp · ep-dev-mcp · nightly-rack-mcp · ep-jig-mcp</span>, plus shared <span class="mono">lab-signal-gear</span>, alongside the upstream <span class="mono">augury-iot-mcp</span>.</p>
       </div>
     </div>
-    <div class="eyebrow" style="margin-top:var(--space-7);">The closed loop · how every run leaves Augury smarter</div>
-    <div style="margin-top:var(--space-6); display:flex; justify-content:center;">
-      <div style="max-width:900px; width:100%;">
+    <div class="eyebrow" style="margin-top:var(--space-5);">The closed loop · how every run leaves Augury smarter</div>
+    <div class="diagram-wrap">
+      <div class="diagram-wrap-inner">
 <?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1361 302"><svg class="d2-2880295857 d2-svg" width="1361" height="302" viewBox="-25 -25 1361 302"><rect x="-25.000000" y="-25.000000" width="1361.000000" height="302.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
 .d2-2880295857 .text-bold {
 	font-family: "d2-2880295857-font-bold";
@@ -1644,14 +1596,13 @@
 <!-- ================================================================
      SLIDE 11 — COMPOSITION + ASK
 ================================================================ -->
-<section class="slide" id="s11">
+<section class="slide tall" id="s11">
   <div class="slide-inner fade">
     <div class="eyebrow">Composition · the ask</div>
     <h2 class="display-3">Complementary to Agentic DITC, not a replacement.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:62ch;">
-      Serge's <em>Agentic DITC</em> defines the org-wide developer-in-the-center vision: agentic DRs, implementation
-      orchestration, production excellence. <span class="mono">iot-ralph-loop</span> is its hardware-IoT realization,
-      with the constraints cloud-only loops do not have to think about.
+      Serge's <em>Agentic DITC</em> is the org-wide developer-in-the-center vision.
+      <span class="mono">iot-ralph-loop</span> is its hardware-IoT realization — same shape, different constraints.
     </p>
     <div class="compare">
       <div class="compare-col">
@@ -1668,25 +1619,20 @@
         <div class="scope">Hardware / IoT</div>
         <h4>iot-ralph-loop <span class="chip accent">this work</span></h4>
         <ul>
-          <li>Multi-repo task spec (gateway, EP, SDKs, services move together)</li>
+          <li>Multi-repo task spec — gateway, EP, SDKs, services move together</li>
           <li>HIL phases — read-only probes + HITL-gated deploy</li>
-          <li>Fleet safety risk classes — OTSN, brick, BLE pairing, cloud contract</li>
-          <li>Classifier registry &amp; slot taxonomy — <span class="mono">Common</span> · <span class="mono">BuildSystem.{Yocto, Buildroot, Debian.Moxa, Debian.Cassia}</span> · <span class="mono">BoardProfile</span> · <span class="mono">Flash</span> · <span class="mono">Runtime</span></li>
-          <li>Domain-separated dev MCPs — node, EP, nightly rack, EP-jig + shared <span class="mono">lab-signal-gear</span></li>
+          <li>Fleet-safety risk classes — OTSN, brick, BLE pairing, cloud contract</li>
+          <li>Classifier registry over slot taxonomy + domain-separated dev MCPs (node, EP, rack, jig)</li>
         </ul>
       </div>
     </div>
-    <p class="body" style="margin-top:var(--space-5); font-size:var(--t-3);">
-      <strong>Shared substrate</strong> — both projects benefit from a common knowledge layer, MCP primitive registry,
-      evidence schema, and approval flow. None of that needs to be invented twice.
-    </p>
     <div class="ask">
       <h3>What I'm asking the room for.</h3>
       <ul>
-        <li>Adopt the spec → evidence → verdict shape where it fits your loop, so we share an evidence schema.</li>
-        <li>Contribute MCP primitives — every team's "raw SSH / scrape Jenkins" fallback can become a reviewed tool.</li>
-        <li>Pair on a single wiki convention so durable knowledge is searchable across cloud and hardware work.</li>
-        <li>Pilot together on one cross-cutting task (cloud ↔ device contract) to find the seams.</li>
+        <li>Adopt the spec → evidence → verdict shape where it fits — so we share an evidence schema.</li>
+        <li>Contribute MCP primitives. Every "raw SSH / scrape Jenkins" fallback can become a reviewed tool.</li>
+        <li>Pair on one wiki convention so durable knowledge is searchable across cloud and hardware.</li>
+        <li>Pilot one cross-cutting task (cloud ↔ device contract) to find the seams together.</li>
       </ul>
     </div>
     <button class="appendix-toggle" id="appendixToggle" aria-expanded="false" aria-controls="appendix">
