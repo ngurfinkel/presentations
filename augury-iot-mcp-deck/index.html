@@ -655,14 +655,13 @@
     <div class="cover-meta">
       <span class="chip"><span class="chip-dot"></span>Sense &amp; Connect</span>
       <span class="chip accent">augury-iot-mcp</span>
-      <span class="chip ok">40 tools</span>
     </div>
-    <h1 class="display-1">40 tools.<br>One thread.</h1>
+    <h1 class="display-1">An MCP server for Augury IoT investigation.</h1>
     <p class="lead" style="margin-top:var(--space-4); font-size:var(--t-4); letter-spacing:-.02em;">
-      Give <strong>any MCP client</strong> — Cursor, Claude Desktop, Claude Code — <strong>native access to IoT device data</strong>: MongoDB, BigQuery, SSH, OTA, Rapid7 logs, and more in a single stdio server. The AI correlates across sources; you get <strong>actionable answers</strong> instead of copy-paste fragments.
+      <strong>What:</strong> A stdio MCP server that exposes 40 tools across MongoDB, BigQuery, SSH, OTA, Rapid7 logs, and more — usable from Cursor, Claude Desktop, or Claude Code.
     </p>
     <p class="lead">
-      Design principle: <strong>dumb tools, smart AI.</strong> Each tool targets one data source and returns raw data. Complex workflows live in <strong>Skills</strong> (Cursor) or system prompts (Claude).
+      <strong>Design principle:</strong> each tool targets one data source and returns raw data. Workflows live in Skills (Cursor) or system prompts (Claude) — not in tool code.
     </p>
     <div class="cover-foot">
       <div class="tech-strip">
@@ -694,7 +693,7 @@
         </span>
       </div>
       <p class="micro">
-        <span class="mono">~/Repos/augury-iot-mcp</span> · 40 tools · 11 categories · 6 skills · <span class="fileref">main.py</span>
+        <span class="mono">~/Repos/augury-iot-mcp</span> · 40 tools · 11 categories · 6 skills · Python 3.10+ · MCP / stdio
       </p>
     </div>
   </div>
@@ -705,30 +704,30 @@
 ================================================================ -->
 <section class="slide tall" id="s2">
   <div class="slide-inner fade">
-    <div class="eyebrow">The problem</div>
-    <h2 class="display-2">Your AI knows code.<br>IoT devices speak data.</h2>
-    <p class="lead" style="margin-top:var(--space-5);">
-      Without direct data access, every investigation starts with <em>"copy this log and paste it here."</em> Manual context-fetching is friction, lost signal, and a productivity ceiling.
+    <div class="eyebrow">Why</div>
+    <h2 class="display-2">Before this, device data lived outside the AI's context.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Investigating a node issue typically requires querying MongoDB for identity, BigQuery for EP history, Rapid7 for OTA logs, and SSH for on-device state. Without tools, the engineer manually fetches each piece and pastes it into the conversation — context is incomplete and the model can't follow up.
     </p>
     <div class="walls">
       <div class="wall">
         <div class="wall-num">01 · NODE STATE</div>
-        <div class="wall-title">No device context</div>
-        <p class="wall-body">Without tools, Claude or Cursor can't tell if a gateway is online, what firmware it runs, which EPs it carries, or whether OTA is stuck — unless an engineer copies it in.</p>
+        <div class="wall-title">Device identity and status</div>
+        <p class="wall-body">UUID, firmware version, connected EPs, OTA state — all in MongoDB. Previously needed a separate query or copy-paste step before the AI could reason about a node.</p>
       </div>
       <div class="wall">
-        <div class="wall-num">02 · LIVE LOGS</div>
-        <div class="wall-title">No log access</div>
-        <p class="wall-body">Rapid7, OTA, SSH output — engineers copy-paste fragments and lose the surrounding context that reveals the actual cause.</p>
+        <div class="wall-num">02 · LOGS</div>
+        <div class="wall-title">Rapid7, OTA, SSH output</div>
+        <p class="wall-body">Logs are in Rapid7 and on-device via SSH. Fetching a relevant window, filtering by node, and correlating with an event timeline required manual steps.</p>
       </div>
       <div class="wall">
         <div class="wall-num">03 · CORRELATION</div>
-        <div class="wall-title">No cross-system thread</div>
-        <p class="wall-body">Root cause spans Mongo + BigQuery + SSH + repo. Without a shared context layer, each source is an island and the AI can't reason across them.</p>
+        <div class="wall-title">Joining across systems</div>
+        <p class="wall-body">Root cause often spans Mongo + BigQuery + SSH + source code. Each source requires a separate lookup; connecting them was left to the engineer.</p>
       </div>
     </div>
     <p class="body" style="margin-top:var(--space-7); max-width:64ch;">
-      <strong>augury-iot-mcp</strong> makes all those sources first-class tools — so your AI client can hold the full investigation thread, correlate across systems, and surface answers without you becoming the copy-paste layer.
+      augury-iot-mcp gives the AI direct access to all these sources so it can query, follow up, and correlate without manual hand-offs.
     </p>
   </div>
 </section>
@@ -738,10 +737,10 @@
 ================================================================ -->
 <section class="slide tall" id="s3">
   <div class="slide-inner fade">
-    <div class="eyebrow">Design principle · ~/Repos/augury-iot-mcp</div>
-    <h2 class="display-3">Dumb tools, smart AI.</h2>
+    <div class="eyebrow">How it's structured · ~/Repos/augury-iot-mcp</div>
+    <h2 class="display-3">Tools fetch. The model reasons.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      Each tool does one thing against one data source. Tools return raw or lightly-shaped data. They never call each other or orchestrate workflows. <strong>Correlation, branching, and explanation live in the model.</strong>
+      Each tool does one thing against one data source and returns raw or lightly-shaped data. Tools don't call each other or orchestrate workflows. Correlation, branching, and explanation are left to the model.
     </p>
     <div class="compare">
       <div class="compare-col">
@@ -778,9 +777,9 @@
 <section class="slide tall" id="s4">
   <div class="slide-inner fade">
     <div class="eyebrow">Architecture · main.py</div>
-    <h2 class="display-3">Claude · Cursor ↔ stdio ↔ 40 tools.</h2>
+    <h2 class="display-3">How it connects to your client.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      Any MCP client talks to <span class="mono">main.py</span> over stdio. The AI picks tools, calls them, reads results, reasons about them. Setup is one JSON stanza — same shape for Cursor and Claude Desktop.
+      <span class="mono">main.py</span> is a standard MCP server over stdio. The client config is one JSON stanza — identical shape for Cursor and Claude Desktop.
     </p>
     <div class="code-anchor" style="margin-top:var(--space-6);">
       <div class="code-header">
@@ -825,7 +824,7 @@
 <section class="slide tall" id="s5">
   <div class="slide-inner fade">
     <div class="eyebrow">Tool catalog · 40 tools · 11 categories</div>
-    <h2 class="display-3">One query per data source.</h2>
+    <h2 class="display-3">40 tools across 11 data source categories.</h2>
     <div class="cat-grid">
       <div class="cat-card">
         <div class="cat-label">MongoDB</div>
@@ -895,9 +894,9 @@
 <section class="slide tall" id="s6">
   <div class="slide-inner fade">
     <div class="eyebrow">Real use case · March 2026</div>
-    <h2 class="display-3">CASSIA OTA loop:<br>Mongo + logs + SSH → root cause.</h2>
+    <h2 class="display-3">Example: CASSIA OTA loop investigation.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      Three CASSIA gateways — latest halo app, device firmware stuck at old version; OTA mechanism keeps offering the device-firmware package. One AI session. One thread.
+      Three CASSIA gateways running the latest halo app, but device firmware stuck at an old version. OTA kept offering the same package. The sequence of tool calls that found the cause:
     </p>
     <div class="role-flow" style="margin-top:var(--space-6);">
       <span class="role-flow-step">get_node_by_uuid ×3</span>
@@ -924,7 +923,7 @@ http://10.10.10.254/cassia/login
 <span class="tok-key">cross_checked</span>: <span class="tok-str">"halo-node-buildroot/augury_update source"</span></pre>
     </div>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      <strong>Takeaway:</strong> Mongo + EP history + Rapid7 + SSH + repo code — one thread, one root cause. No context copying. The AI held the full investigation.
+      The AI queried Mongo, EP history, OTA logs, and SSH in sequence, then cross-checked against the source repo. No manual copy-paste. The full context stayed in one conversation.
     </p>
   </div>
 </section>
@@ -935,9 +934,9 @@ http://10.10.10.254/cassia/login
 <section class="slide tall" id="s7">
   <div class="slide-inner fade">
     <div class="eyebrow">Skills · .cursor/skills/</div>
-    <h2 class="display-3">Tools are atoms.<br>Skills are playbooks.</h2>
+    <h2 class="display-3">Skills compose tools into repeatable workflows.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      Skills compose primitives into repeatable investigation and review workflows. They live outside tool code — in <span class="mono">.cursor/skills/</span> — so capabilities ship as markdown instructions the model follows, not code changes.
+      A skill is a markdown file that tells the model which tools to call, in what order, and how to structure the output. Skills live in <span class="mono">.cursor/skills/</span> — separate from tool code — so new investigation patterns ship as instructions, not code changes.
     </p>
     <div class="role-grid" style="margin-top:var(--space-5);">
       <div class="role-card">
@@ -989,10 +988,10 @@ http://10.10.10.254/cassia/login
 ================================================================ -->
 <section class="slide tall" id="s8">
   <div class="slide-inner fade">
-    <div class="eyebrow">Safety + get started</div>
-    <h2 class="display-3">Production-safe by default.</h2>
+    <div class="eyebrow">Safety model + setup</div>
+    <h2 class="display-3">Write access is restricted to staging.</h2>
     <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
-      The server applies a layered safety model. Staging-only writes are enforced at the tool level, not by policy alone — mistakes produce errors, not silent production mutations.
+      All tools are tagged <span class="mono">read_only</span> or <span class="mono">read_write</span>. Write tools call <span class="mono">validate_staging_only()</span> before doing anything — passing a production environment raises immediately. A server-level kill switch can block all writes regardless of per-tool logic.
     </p>
     <div class="durable-list">
       <div class="durable" data-kind="always">
@@ -1017,13 +1016,28 @@ http://10.10.10.254/cassia/login
         </div>
       </div>
     </div>
-    <div class="ask">
-      <h3>Get started in 3 steps</h3>
-      <ul>
-        <li>Clone <span class="mono">~/Repos/augury-iot-mcp</span>, create venv, <span class="mono">pip install -r requirements.txt</span>, copy <span class="mono">.env.example</span>, run <span class="mono">scripts/install_check.py</span></li>
-        <li>Add the MCP stanza to your client config (<span class="mono">~/.cursor/mcp.json</span> for Cursor, <span class="mono">claude_desktop_config.json</span> for Claude Desktop) and reload</li>
-        <li>Ask: <em>"Run node-diagnostics for node &lt;uuid&gt;"</em> — or try adding your own tool in ~30 min with the <span class="mono">add-mcp-tool</span> skill</li>
-      </ul>
+    <div class="durable-list" style="margin-top:var(--space-6);">
+      <div class="durable" data-kind="always">
+        <div class="badge">1</div>
+        <div>
+          <div class="name">Install</div>
+          <div class="desc">Clone <span class="mono">~/Repos/augury-iot-mcp</span>, create a venv, <span class="mono">pip install -r requirements.txt</span>, copy <span class="mono">.env.example → .env</span>, fill credentials, run <span class="mono">scripts/install_check.py</span>.</div>
+        </div>
+      </div>
+      <div class="durable" data-kind="warn">
+        <div class="badge">2</div>
+        <div>
+          <div class="name">Configure your client</div>
+          <div class="desc">Add the MCP stanza to <span class="mono">~/.cursor/mcp.json</span> (Cursor) or <span class="mono">claude_desktop_config.json</span> (Claude Desktop). Reload the client.</div>
+        </div>
+      </div>
+      <div class="durable" data-kind="blocked">
+        <div class="badge">3</div>
+        <div>
+          <div class="name">Try a skill</div>
+          <div class="desc">Run <em>"node-diagnostics for node &lt;uuid&gt;"</em> to verify. Add a new tool against any data source in ~30 min using the <span class="mono">add-mcp-tool</span> skill.</div>
+        </div>
+      </div>
     </div>
     <button class="appendix-toggle" id="appendixToggle" aria-expanded="false" aria-controls="appendix" style="margin-top:var(--space-6);">
       <span>Open code reference appendix</span>
