@@ -1,0 +1,29 @@
+shape: sequence_diagram
+
+planner: planner
+worker: worker
+judge: judge
+repair: repair
+
+planner -> worker: "state/<id>/prd.json" {
+  style.stroke: "#8A8F99"
+}
+worker -> worker: writes evidence/ {
+  style.stroke: "#8A8F99"
+}
+worker -> judge: ready for verdict {
+  style.stroke: "#8A8F99"
+}
+judge -> repair: "verdict.json — FAIL" {
+  style.stroke: "#B42318"
+}
+repair -> worker: repair-plan.md {
+  style.stroke: "#1E5BFF"
+  style.stroke-dash: 4
+}
+worker -> judge: revised evidence {
+  style.stroke: "#8A8F99"
+}
+judge -> judge: "verdict.json — PASS → DONE" {
+  style.stroke: "#0E7C3A"
+}

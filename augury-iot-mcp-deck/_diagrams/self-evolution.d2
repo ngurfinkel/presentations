@@ -1,0 +1,79 @@
+direction: right
+
+vars: {
+  d2-config: {
+    pad: 24
+    layout-engine: dagre
+  }
+}
+
+bench: Bench run {
+  style: {
+    fill: "#FFFFFF"
+    stroke: "#0E1116"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+evidence: Evidence collected {
+  style: {
+    fill: "#FFFFFF"
+    stroke: "#0E1116"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+wiki: Wiki proposal draft {
+  style: {
+    fill: "#F8F7F4"
+    stroke: "#8A8F99"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+mcp: MCP tool proposal draft {
+  style: {
+    fill: "#F8F7F4"
+    stroke: "#8A8F99"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+review: Review PR {
+  style: {
+    fill: "#EAF1FF"
+    stroke: "#1E5BFF"
+    stroke-width: 2
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+merge: Merge {
+  style: {
+    fill: "#EAF1FF"
+    stroke: "#1E5BFF"
+    stroke-width: 2
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+bench -> evidence: { style.stroke: "#8A8F99" }
+evidence -> wiki: { style.stroke: "#8A8F99" }
+evidence -> mcp: { style.stroke: "#8A8F99" }
+wiki -> review: { style.stroke: "#8A8F99" }
+mcp -> review: { style.stroke: "#8A8F99" }
+review -> merge: { style.stroke: "#8A8F99" }
+merge -> bench: next run benefits {
+  style.stroke: "#1E5BFF"
+  style.stroke-dash: 4
+}

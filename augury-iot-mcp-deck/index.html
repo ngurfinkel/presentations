@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<title>augury-iot-mcp — 40 tools. One thread.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS — lift this :root block to reuse the template.
+     ============================================================ */
+  :root {
+    --ink: #0E1116;
+    --ink-soft: #4A5161;
+    --ink-mute: #8A8F99;
+    --paper: #F8F7F4;
+    --paper-2: #FFFFFF;
+    --rule: rgba(14,17,22,.10);
+    --rule-strong: rgba(14,17,22,.22);
+    --accent: #1E5BFF;
+    --accent-soft: rgba(30,91,255,.08);
+    --ok: #0E7C3A;
+    --ok-soft: rgba(14,124,58,.10);
+    --warn: #B45A00;
+    --warn-soft: rgba(180,90,0,.10);
+    --risk: #B42318;
+    --risk-soft: rgba(180,35,24,.10);
+    --display: "Inter","Inter Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono: "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    --rail: 96px;
+    --rail-tight: 32px;
+    --max: 1240px;
+    --t-1: 12px;
+    --t-2: 14px;
+    --t-3: 16px;
+    --t-4: 18px;
+    --t-5: 22px;
+    --t-6: 28px;
+    --t-7: 36px;
+    --t-8: 56px;
+    --t-9: 84px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 72px;
+    --shadow-soft: 0 1px 2px rgba(14,17,22,.04), 0 8px 24px rgba(14,17,22,.04);
+    --shadow-card: 0 1px 2px rgba(14,17,22,.04), 0 12px 32px rgba(14,17,22,.06);
+  }
+
+  /* ============================================================
+     RESET + BASE
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
+  body {
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--t-3);
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01","cv11";
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  code, pre, .mono { font-family: var(--mono); font-size: .92em; }
+
+  /* ============================================================
+     SLIDE FRAME
+     ============================================================ */
+  .slide {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+    display: grid;
+    place-items: center;
+    padding: 56px var(--rail-tight) 56px;
+    position: relative;
+  }
+  .slide.tall { place-items: start center; padding-top: 64px; }
+  .slide-inner {
+    width: 100%;
+    max-width: var(--max);
+    padding-left: var(--rail);
+    padding-right: var(--rail);
+  }
+  @media (max-width: 1080px) {
+    .slide-inner { padding-left: var(--rail-tight); padding-right: var(--rail-tight); }
+  }
+
+  /* ============================================================
+     TYPOGRAPHY
+     ============================================================ */
+  .eyebrow {
+    font-size: var(--t-1);
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 var(--space-5);
+    font-family: var(--mono);
+  }
+  h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -.025em; }
+  .display-1 { font-size: var(--t-9); line-height: .98; letter-spacing: -.045em; max-width: 18ch; font-weight: 800; }
+  .cover .display-1 { max-width: 22em; line-height: 1.05; }
+  .display-2 { font-size: var(--t-8); line-height: 1.04; letter-spacing: -.04em; max-width: 22ch; font-weight: 700; }
+  .display-3 { font-size: var(--t-7); line-height: 1.1; letter-spacing: -.03em; max-width: 28ch; font-weight: 700; }
+  .lead {
+    font-size: var(--t-5);
+    line-height: 1.42;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    margin: var(--space-5) 0 0;
+    letter-spacing: -.01em;
+  }
+  .body { font-size: var(--t-3); line-height: 1.55; color: var(--ink-soft); max-width: 64ch; }
+  .micro { font-size: var(--t-2); color: var(--ink-mute); }
+
+  /* ============================================================
+     COMPONENTS
+     ============================================================ */
+  /* Top bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(248,247,244,.82);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar-inner {
+    max-width: var(--max); margin: 0 auto;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-5);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+  .brand-mark {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--ink); color: var(--paper);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+  }
+  .brand-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: .04em; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rule-strong); transition: background .2s; }
+  .dot.active { background: var(--ink); }
+
+  /* Bottom nav */
+  .nav {
+    position: fixed; left: 50%; bottom: 18px; z-index: 50;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px;
+    background: rgba(255,255,255,.92);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px);
+  }
+  .nav button {
+    border: 0; background: transparent; color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    transition: background .15s;
+  }
+  .nav button:hover { background: rgba(14,17,22,.05); }
+  .nav button.primary { background: var(--ink); color: var(--paper); }
+  .nav button.primary:hover { background: #000; }
+  .nav .counter {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--ink-mute); padding: 0 8px; min-width: 60px; text-align: center;
+  }
+
+  /* Chip */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--mono); font-size: 11px;
+    background: var(--paper-2);
+    color: var(--ink-soft);
+    letter-spacing: .02em;
+  }
+  .chip .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .chip.risk { background: var(--risk-soft); color: var(--risk); border-color: transparent; }
+  a.chip:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* File ref */
+  .fileref {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-soft);
+    padding: 3px 8px;
+    background: rgba(14,17,22,.04);
+    border-radius: 6px;
+  }
+  .fileref::before { content: "▸"; color: var(--ink-mute); }
+
+  /* Tech-chip strip */
+  .tech-strip {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .tech-strip .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    padding-right: 10px; border-right: 1px solid var(--rule);
+  }
+  .tech-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 8px;
+    background: rgba(14,17,22,.03);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .tech-chip svg { width: 16px; height: 16px; color: var(--ink); fill: currentColor; flex-shrink: 0; }
+
+  /* Code anchor block */
+  .code-anchor {
+    background: var(--ink);
+    color: #E6E9EF;
+    border-radius: 16px;
+    padding: 22px 26px;
+    font-family: var(--mono); font-size: 13px; line-height: 1.6;
+    overflow: auto;
+    box-shadow: var(--shadow-card);
+  }
+  .code-anchor.light {
+    background: var(--paper-2); color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .code-anchor pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .code-anchor .tok-key { color: #88C0FF; }
+  .code-anchor .tok-str { color: #B6E3B6; }
+  .code-anchor .tok-num { color: #FFB37A; }
+  .code-anchor .tok-cmt { color: #6A7079; font-style: italic; }
+  .code-anchor.light .tok-key { color: var(--accent); }
+  .code-anchor.light .tok-str { color: var(--ok); }
+  .code-anchor.light .tok-num { color: var(--warn); }
+  .code-anchor.light .tok-cmt { color: var(--ink-mute); }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.04);
+    border-radius: 12px 12px 0 0;
+    margin: -22px -26px 16px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink-mute);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .code-anchor.light .code-header {
+    background: rgba(14,17,22,.04);
+    border-bottom-color: var(--rule);
+    color: var(--ink-mute);
+  }
+
+  /* Role grid */
+  .role-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 720px) { .role-grid { grid-template-columns: 1fr; } }
+  .role-card {
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+    padding: 18px 22px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .role-mono {
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 12px;
+    font-family: var(--display); font-size: 24px; font-weight: 700;
+    letter-spacing: -.04em;
+  }
+  .role-name { font-size: var(--t-4); font-weight: 700; letter-spacing: -.025em; margin: 0 0 2px; }
+  .role-desc { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.5; margin: 6px 0 4px; }
+
+  /* Role flow */
+  .role-flow {
+    margin-top: var(--space-5);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px;
+    justify-content: center;
+  }
+  .role-flow-step {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px;
+    font-family: var(--mono); font-size: var(--t-2); font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .role-flow-step.done {
+    border-color: var(--ok); color: var(--ok); background: var(--ok-soft);
+  }
+  .role-flow-step.result {
+    border-color: var(--ink); color: var(--ink); background: rgba(14,17,22,.05);
+  }
+  .role-flow-edge {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 48px;
+    height: 24px;
+  }
+  .role-flow-edge::before {
+    content: ""; position: absolute; left: 0; right: 6px; top: 50%;
+    height: 1px; background: var(--ink-mute);
+  }
+  .role-flow-edge::after {
+    content: ""; position: absolute; right: 0; top: 50%;
+    width: 0; height: 0; transform: translateY(-50%);
+    border-left: 6px solid var(--ink-mute);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+  .role-flow-edge-label {
+    position: relative;
+    background: var(--paper);
+    padding: 0 6px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+
+  /* Two-column compare */
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    margin-top: var(--space-7);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .compare > * + * { border-left: 1px solid var(--rule); }
+  @media (max-width: 720px) {
+    .compare { grid-template-columns: 1fr; }
+    .compare > * + * { border-left: 0; border-top: 1px solid var(--rule); }
+  }
+  .compare-col { padding: 24px 26px; }
+  .compare-col h4 {
+    font-size: var(--t-3); margin: 0 0 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .compare-col .scope {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-mute); margin-bottom: 14px;
+  }
+  .compare-col ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .compare-col li {
+    padding: 10px 0; border-top: 1px solid var(--rule);
+    font-size: var(--t-2); color: var(--ink-soft);
+  }
+  .compare-col li:first-child { border-top: 0; }
+
+  /* Three walls (stat slide) */
+  .walls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-top: var(--space-6);
+  }
+  .wall {
+    padding: 26px 26px 28px;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: var(--paper-2);
+    position: relative;
+  }
+  .wall-num {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .1em; margin-bottom: 14px;
+  }
+  .wall-title {
+    font-size: var(--t-5); font-weight: 700; letter-spacing: -.02em;
+    margin-bottom: 10px;
+  }
+  .wall-body { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.55; margin: 0; }
+  @media (max-width: 720px) { .walls { grid-template-columns: 1fr; } }
+
+  /* Durable/safety list */
+  .durable-list { display: grid; gap: 10px; margin-top: var(--space-6); }
+  .durable {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .durable .badge {
+    display: grid; place-items: center;
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    font-family: var(--mono); font-size: 16px; font-weight: 600;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+  .durable[data-kind="always"] .badge { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .durable[data-kind="warn"] .badge { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .durable[data-kind="blocked"] .badge { background: var(--risk-soft); color: var(--risk); border-color: transparent; }
+  .durable .name { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+  .durable .desc { font-size: var(--t-2); color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+
+  /* Category grid */
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 900px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .cat-grid { grid-template-columns: 1fr; } }
+  .cat-card {
+    padding: 16px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--paper-2);
+  }
+  .cat-label {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-mute); margin-bottom: 8px;
+  }
+  .cat-title {
+    font-size: var(--t-3); font-weight: 700; letter-spacing: -.02em;
+    margin-bottom: 6px; color: var(--ink);
+  }
+  .cat-tools {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-soft); line-height: 1.7;
+  }
+
+  /* Terminal window */
+  .term-window {
+    max-width: 920px;
+    margin: var(--space-5) auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(14,17,22,.35);
+    box-shadow: var(--shadow-card);
+    background: #1a1d24;
+  }
+  .term-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #252a33;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .mac-dots { display: flex; gap: 6px; width: 52px; flex-shrink: 0; }
+  .mac-dots span {
+    width: 10px; height: 10px; border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,.12);
+  }
+  .mac-dots span:nth-child(1) { background: #ff5f57; }
+  .mac-dots span:nth-child(2) { background: #febc2e; }
+  .mac-dots span:nth-child(3) { background: #28c840; }
+  .term-title {
+    flex: 1; min-width: 0;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: rgba(248,247,244,.65); letter-spacing: 0.02em;
+  }
+  .term-copy {
+    flex-shrink: 0;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    padding: 6px 12px; border-radius: 6px;
+    border: 1px solid rgba(248,247,244,.22);
+    background: rgba(255,255,255,.08); color: var(--paper);
+    cursor: pointer;
+  }
+  .term-copy:hover { background: rgba(255,255,255,.14); }
+  .term-pre {
+    margin: 0; padding: 16px 18px 22px;
+    font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    color: #eceae4; white-space: pre-wrap; word-break: break-word;
+  }
+  .term-pre .term-prompt { color: #5eead4; user-select: none; }
+  .term-pre .term-line { display: block; }
+  .term-pre .term-kw { color: #7dd3fc; font-weight: 500; }
+  .term-pre .term-cmt { color: #6A7079; font-style: italic; }
+
+  /* Ask block */
+  .ask {
+    margin-top: var(--space-7);
+    padding: 28px 32px;
+    border: 1px solid var(--ink);
+    border-radius: 20px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: var(--shadow-card);
+  }
+  .ask h3 { font-size: var(--t-5); margin-bottom: 14px; letter-spacing: -.025em; }
+  .ask ul { margin: 0; padding: 0; list-style: none; }
+  .ask li {
+    padding: 10px 0; border-top: 1px solid rgba(255,255,255,.10);
+    font-size: var(--t-3); display: flex; gap: 12px; align-items: baseline;
+  }
+  .ask li:first-child { border-top: 0; }
+  .ask li::before {
+    content: "→"; color: var(--paper); opacity: .7;
+    font-family: var(--mono); font-size: 14px;
+  }
+
+  /* Appendix toggle + drawer */
+  .appendix-toggle {
+    margin-top: var(--space-6);
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--rule);
+    background: var(--paper-2); color: var(--ink);
+    border-radius: 999px; font: inherit; font-size: 13px;
+    cursor: pointer; box-shadow: var(--shadow-soft);
+  }
+  .appendix-toggle:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .appendix {
+    display: none;
+    padding: 96px var(--rail-tight) 96px;
+    background: var(--paper-2);
+    border-top: 1px solid var(--rule);
+  }
+  .appendix.open { display: block; }
+  .appendix-inner {
+    max-width: var(--max); margin: 0 auto;
+    padding-left: var(--rail); padding-right: var(--rail);
+  }
+  @media (max-width: 1080px) {
+    .appendix-inner { padding-left: var(--rail-tight); padding-right: var(--rail-tight); }
+  }
+  .appendix h2 { font-size: var(--t-7); letter-spacing: -.03em; margin-bottom: var(--space-3); }
+  .appendix h3 { font-size: var(--t-5); margin: var(--space-7) 0 var(--space-4); letter-spacing: -.02em; }
+  .appendix .code-anchor { margin-bottom: var(--space-5); }
+  .reading-list { display: grid; gap: 10px; margin-top: var(--space-4); }
+  .reading-item {
+    display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto;
+    gap: 18px; padding: 14px 18px;
+    border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--paper); align-items: center;
+  }
+  @media (max-width: 720px) { .reading-item { grid-template-columns: 1fr; } }
+  .reading-item .who { font-weight: 700; letter-spacing: -.02em; }
+  .reading-item .takeaway { font-size: var(--t-2); color: var(--ink-soft); }
+
+  /* Slide 1 (cover) */
+  .cover { padding-top: 96px; padding-bottom: 96px; }
+  .cover-meta {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: var(--space-5);
+  }
+  .cover-foot {
+    margin-top: var(--space-7);
+    display: grid; gap: var(--space-4);
+  }
+  .cover-glow {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(30,91,255,.08), transparent 40%),
+      radial-gradient(circle at 92% 92%, rgba(14,124,58,.05), transparent 38%);
+  }
+
+  /* Fade-in */
+  .fade { opacity: 1; transform: none; }
+  .fade.appearing { animation: ae-appear .7s ease-out both; }
+  @keyframes ae-appear {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fade.appearing { animation: none; } }
+
+  /* ============================================================
+     PRINT
+     ============================================================ */
+  @media print {
+    html { scroll-snap-type: none; scroll-behavior: auto; }
+    body { background: #fff; font-size: 11pt; }
+    .topbar, .nav, .appendix-toggle, .cover-glow { display: none !important; }
+    .slide {
+      min-height: auto;
+      page-break-after: always; break-after: page;
+      padding: 0.5in 0.6in;
+      display: block;
+    }
+    .slide-inner { padding: 0; max-width: none; }
+    .fade, .fade.appearing { opacity: 1; transform: none; animation: none; }
+    .appendix { display: block !important; padding: 0; }
+    .appendix-inner { padding: 0; max-width: none; }
+    .display-1 { font-size: 36pt; }
+    .cover .display-1 { font-size: 26pt; line-height: 1.08; max-width: 100%; }
+    .display-2 { font-size: 28pt; }
+    .display-3 { font-size: 20pt; }
+    .lead { font-size: 12pt; }
+    .code-anchor { background: #F4F4F0; color: #0E1116; box-shadow: none; }
+    .code-anchor .tok-key { color: #1E5BFF; }
+    .code-anchor .tok-str { color: #0E7C3A; }
+    .code-anchor .tok-num { color: #B45A00; }
+    .code-anchor .tok-cmt { color: #888; }
+    .code-anchor .code-header { background: #E9E9E5; color: #4A5161; border-bottom-color: var(--rule); }
+    .ask { background: #1A1D24; color: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     TOP BAR
+================================================================ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <span>
+        <span style="display:block">augury-iot-mcp</span>
+        <span class="brand-meta">8 slides · sense &amp; connect</span>
+      </span>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+</header>
+
+<!-- ================================================================
+     SLIDE 1 — TITLE / COVER
+================================================================ -->
+<section class="slide cover" id="s1">
+  <div class="cover-glow"></div>
+  <div class="slide-inner fade">
+    <div class="cover-meta">
+      <span class="chip"><span class="chip-dot"></span>Sense &amp; Connect</span>
+      <span class="chip accent">augury-iot-mcp</span>
+      <span class="chip ok">40 tools</span>
+    </div>
+    <h1 class="display-1">40 tools.<br>One thread.</h1>
+    <p class="lead" style="margin-top:var(--space-4); font-size:var(--t-4); letter-spacing:-.02em;">
+      Give <strong>any MCP client</strong> — Cursor, Claude Desktop, Claude Code — <strong>native access to IoT device data</strong>: MongoDB, BigQuery, SSH, OTA, Rapid7 logs, and more in a single stdio server. The AI correlates across sources; you get <strong>actionable answers</strong> instead of copy-paste fragments.
+    </p>
+    <p class="lead">
+      Design principle: <strong>dumb tools, smart AI.</strong> Each tool targets one data source and returns raw data. Complex workflows live in <strong>Skills</strong> (Cursor) or system prompts (Claude).
+    </p>
+    <div class="cover-foot">
+      <div class="tech-strip">
+        <span class="label">Stack</span>
+        <!-- Python -->
+        <span class="tech-chip">
+          <svg viewBox="0 0 16 16" aria-label="Python"><path d="M8 0C5.6 0 4 1.2 4 2.8v1.4h4v.5H2.8C1.2 4.7 0 5.8 0 8c0 2.2 1.2 3.5 2.8 3.5H4v-1.6c0-1.6 1.3-2.9 4-2.9s4 1.3 4 2.9v1.6H8v.5h3.2C12.8 12 14 10.7 14 8.8c0-2.2-1.2-3.1-2.8-3.1H10V4.2C10 2.6 9.2 0 8 0zm-1 1.8a.7.7 0 110 1.4.7.7 0 010-1.4z"/><path d="M8 16c2.4 0 4-1.2 4-2.8v-1.4H8v-.5h5.2c1.6 0 2.8-1.1 2.8-3.3 0-2.2-1.2-3.5-2.8-3.5H12v1.6c0 1.6-1.3 2.9-4 2.9S4 8.1 4 6.5V4.9H8v-.5H4.8C3.2 4.4 2 5.7 2 7.6 2 9.8 3.2 10.7 4.8 10.7H6v1.5C6 13.8 6.8 16 8 16zm1-1.8a.7.7 0 110-1.4.7.7 0 010 1.4z"/></svg>
+          Python 3.10+
+        </span>
+        <!-- MCP -->
+        <span class="tech-chip">
+          <svg viewBox="0 0 16 16" aria-label="MCP"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+          MCP / stdio
+        </span>
+        <!-- Cursor / Claude -->
+        <span class="tech-chip">
+          <svg viewBox="0 0 16 16" aria-label="Cursor"><path d="M2 2l12 5.5-6.5 1.5L6 15z"/></svg>
+          Cursor / Claude
+        </span>
+        <!-- MongoDB -->
+        <span class="tech-chip">
+          <svg viewBox="0 0 16 16" aria-label="MongoDB"><path d="M8 1C5.5 1 4 5 4 8c0 2 .8 3.6 2 4.6V15h4v-2.4C11.2 11.6 12 10 12 8c0-3-1.5-7-4-7z"/></svg>
+          MongoDB
+        </span>
+        <!-- BigQuery -->
+        <span class="tech-chip">
+          <svg viewBox="0 0 16 16" aria-label="BigQuery"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          BigQuery
+        </span>
+      </div>
+      <p class="micro">
+        <span class="mono">~/Repos/augury-iot-mcp</span> · 40 tools · 11 categories · 6 skills · <span class="fileref">main.py</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 2 — THE GAP
+================================================================ -->
+<section class="slide tall" id="s2">
+  <div class="slide-inner fade">
+    <div class="eyebrow">The problem</div>
+    <h2 class="display-2">Your AI knows code.<br>IoT devices speak data.</h2>
+    <p class="lead" style="margin-top:var(--space-5);">
+      Without direct data access, every investigation starts with <em>"copy this log and paste it here."</em> Manual context-fetching is friction, lost signal, and a productivity ceiling.
+    </p>
+    <div class="walls">
+      <div class="wall">
+        <div class="wall-num">01 · NODE STATE</div>
+        <div class="wall-title">No device context</div>
+        <p class="wall-body">Without tools, Claude or Cursor can't tell if a gateway is online, what firmware it runs, which EPs it carries, or whether OTA is stuck — unless an engineer copies it in.</p>
+      </div>
+      <div class="wall">
+        <div class="wall-num">02 · LIVE LOGS</div>
+        <div class="wall-title">No log access</div>
+        <p class="wall-body">Rapid7, OTA, SSH output — engineers copy-paste fragments and lose the surrounding context that reveals the actual cause.</p>
+      </div>
+      <div class="wall">
+        <div class="wall-num">03 · CORRELATION</div>
+        <div class="wall-title">No cross-system thread</div>
+        <p class="wall-body">Root cause spans Mongo + BigQuery + SSH + repo. Without a shared context layer, each source is an island and the AI can't reason across them.</p>
+      </div>
+    </div>
+    <p class="body" style="margin-top:var(--space-7); max-width:64ch;">
+      <strong>augury-iot-mcp</strong> makes all those sources first-class tools — so your AI client can hold the full investigation thread, correlate across systems, and surface answers without you becoming the copy-paste layer.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 3 — DESIGN PHILOSOPHY: DUMB TOOLS, SMART AI
+================================================================ -->
+<section class="slide tall" id="s3">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Design principle · ~/Repos/augury-iot-mcp</div>
+    <h2 class="display-3">Dumb tools, smart AI.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Each tool does one thing against one data source. Tools return raw or lightly-shaped data. They never call each other or orchestrate workflows. <strong>Correlation, branching, and explanation live in the model.</strong>
+    </p>
+    <div class="compare">
+      <div class="compare-col">
+        <div class="scope">Tool = atom</div>
+        <h4>One backend. One query. One result.</h4>
+        <ul>
+          <li>Targets a single data source (Mongo, BigQuery, SSH, Rapid7…)</li>
+          <li>Returns raw or lightly-shaped data — no opinions</li>
+          <li>Add a new tool in ~30 minutes without touching orchestration</li>
+          <li>Registered in <span class="mono">tools/core/registry.py</span> with read/write hints</li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <div class="scope">Skill = playbook</div>
+        <h4>Which tools, in what order, how to answer.</h4>
+        <ul>
+          <li>Lives in <span class="mono">.cursor/skills/</span> — not in tool code</li>
+          <li>Describes multi-step investigation patterns the model follows</li>
+          <li>New capabilities ship as skills, not as tool logic</li>
+          <li>The AI figures out how to compose primitives into workflows</li>
+        </ul>
+      </div>
+    </div>
+    <p class="micro" style="margin-top:var(--space-5); display:flex; gap:10px; flex-wrap:wrap;">
+      <span class="fileref">tools/core/registry.py</span>
+      <span class="fileref">.cursor/skills/node-investigation/SKILL.md</span>
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 4 — ARCHITECTURE + CONFIG
+================================================================ -->
+<section class="slide tall" id="s4">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Architecture · main.py</div>
+    <h2 class="display-3">Claude · Cursor ↔ stdio ↔ 40 tools.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Any MCP client talks to <span class="mono">main.py</span> over stdio. The AI picks tools, calls them, reads results, reasons about them. Setup is one JSON stanza — same shape for Cursor and Claude Desktop.
+    </p>
+    <div class="code-anchor" style="margin-top:var(--space-6);">
+      <div class="code-header">
+        <span class="fileref" style="color:var(--ink-mute);">~/.cursor/mcp.json &nbsp;·&nbsp; ~/Library/Application Support/Claude/claude_desktop_config.json</span>
+        <span>same shape</span>
+      </div>
+<pre>{
+  <span class="tok-str">"mcpServers"</span>: {
+    <span class="tok-str">"augury-iot-mcp"</span>: {
+      <span class="tok-str">"command"</span>: <span class="tok-str">"/path/to/.venv/bin/python"</span>,
+      <span class="tok-str">"args"</span>: [<span class="tok-str">"/path/to/augury-iot-mcp/main.py"</span>]
+    }
+  }
+}
+<span class="tok-cmt">// Works in Cursor, Claude Desktop, and Claude Code — same stanza.</span></pre>
+    </div>
+    <div class="role-grid" style="margin-top:var(--space-5);">
+      <div class="role-card">
+        <div class="role-mono">⚡</div>
+        <div>
+          <p class="role-name">Quick start</p>
+          <p class="role-desc"><span class="mono">git clone</span> → <span class="mono">pip install -r requirements.txt</span> → <span class="mono">python scripts/install_check.py</span> → add MCP stanza → done.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">🔒</div>
+        <div>
+          <p class="role-name">Credentials via .env</p>
+          <p class="role-desc"><span class="mono">MONGO_URI</span>, <span class="mono">BIGQUERY_PROJECT</span>, <span class="mono">GOOGLE_APPLICATION_CREDENTIALS</span>, <span class="mono">ADMIN_API_TOKEN</span> — start from <span class="mono">.env.example</span>.</p>
+        </div>
+      </div>
+    </div>
+    <p class="micro" style="margin-top:var(--space-5);">
+      <span class="fileref">scripts/install_check.py</span> validates all credentials before first use.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 5 — THE TOOL CATALOG (40 TOOLS, 11 CATEGORIES)
+================================================================ -->
+<section class="slide tall" id="s5">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Tool catalog · 40 tools · 11 categories</div>
+    <h2 class="display-3">One query per data source.</h2>
+    <div class="cat-grid">
+      <div class="cat-card">
+        <div class="cat-label">MongoDB</div>
+        <div class="cat-title">Node &amp; EP identity</div>
+        <div class="cat-tools">get_node_by_uuid · get_ep_by_serial<br>get_node_state · query_nodes<br>mongo_get_eps_by_serials</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">BigQuery events</div>
+        <div class="cat-title">Connection history</div>
+        <div class="cat-tools">get_ep_connection_events<br>get_ep_connection_events_by_node<br>bigquery_run_query</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Logs</div>
+        <div class="cat-title">Rapid7 · OTA · SSH</div>
+        <div class="cat-tools">search_rapid7_logs · search_node_logs<br>search_node_ota_logs · get_node_logs_ssh</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">OTA</div>
+        <div class="cat-title">Firmware channels</div>
+        <div class="cat-tools">check_ota_availability<br>list_ota_channel_artifacts<br>generate_ota_channel_upload_command<br>get_node_update_events · clear_node_ota_cache</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">SSH / SCP</div>
+        <div class="cat-title">Remote execution</div>
+        <div class="cat-tools">ssh_run_command · tinc_ssh_run_command<br>scp_copy_file · tinc_scp_copy_file<br>augury_update</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">OTSN (on-node)</div>
+        <div class="cat-title">Device state via SSH</div>
+        <div class="cat-tools">get_node_version_info · get_node_info<br>get_network_connections · check_ble_status<br>get_ntp_sync_status</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Tinc VPN</div>
+        <div class="cat-title">VPN tunnel</div>
+        <div class="cat-tools">get_node_tinc_ip<br>enable_tinc_for_node<br>disable_tinc_for_node</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Router</div>
+        <div class="cat-title">Site router status</div>
+        <div class="cat-tools">get_router_status · get_router_events<br>get_site_router_summary</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Diagnostics</div>
+        <div class="cat-title">Health summaries</div>
+        <div class="cat-tools">node_diagnostics<br>iot_diagnostics_app_tool<br>find_machines_without_endpoints</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Design review</div>
+        <div class="cat-title">DR lifecycle</div>
+        <div class="cat-tools">create_design_review<br>update_design_review<br>read_design_review</div>
+      </div>
+      <div class="cat-card">
+        <div class="cat-label">Playwright</div>
+        <div class="cat-title">Browser automation</div>
+        <div class="cat-tools">playwright_set_ota_channel_sync<br>playwright_enable_tinc_sync</div>
+      </div>
+    </div>
+    <p class="micro" style="margin-top:var(--space-5);">
+      Full reference: <span class="fileref">TOOLS.md</span> · staging-only writes guarded by <span class="mono">validate_staging_only</span>
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 6 — REAL USE CASE: CASSIA OTA INVESTIGATION
+================================================================ -->
+<section class="slide tall" id="s6">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Real use case · March 2026</div>
+    <h2 class="display-3">CASSIA OTA loop:<br>Mongo + logs + SSH → root cause.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Three CASSIA gateways — latest halo app, device firmware stuck at old version; OTA mechanism keeps offering the device-firmware package. One AI session. One thread.
+    </p>
+    <div class="role-flow" style="margin-top:var(--space-6);">
+      <span class="role-flow-step">get_node_by_uuid ×3</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">node state</span></span>
+      <span class="role-flow-step">get_ep_connection_events_by_node ×3</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">EP history</span></span>
+      <span class="role-flow-step">search_node_ota_logs ×3</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">OTA logs</span></span>
+      <span class="role-flow-step">tinc_ssh_run_command</span>
+      <span class="role-flow-edge"><span class="role-flow-edge-label">on-node</span></span>
+      <span class="role-flow-step done">root cause</span>
+    </div>
+    <div class="code-anchor light" style="margin-top:var(--space-6);">
+      <div class="code-header">
+        <span class="fileref">investigation output</span>
+        <span class="chip ok">root cause</span>
+      </div>
+<pre><span class="tok-cmt"># augury_update exit code: 253</span>
+<span class="tok-cmt"># Login failed → internal Cassia API</span>
+http://10.10.10.254/cassia/login
+
+<span class="tok-key">root_cause</span>: <span class="tok-str">"augury_update exits 253 on login failure"</span>
+<span class="tok-key">mitigation</span>: <span class="tok-str">"Verify Cassia API password on affected nodes"</span>
+<span class="tok-key">cross_checked</span>: <span class="tok-str">"halo-node-buildroot/augury_update source"</span></pre>
+    </div>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      <strong>Takeaway:</strong> Mongo + EP history + Rapid7 + SSH + repo code — one thread, one root cause. No context copying. The AI held the full investigation.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 7 — SKILLS
+================================================================ -->
+<section class="slide tall" id="s7">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Skills · .cursor/skills/</div>
+    <h2 class="display-3">Tools are atoms.<br>Skills are playbooks.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Skills compose primitives into repeatable investigation and review workflows. They live outside tool code — in <span class="mono">.cursor/skills/</span> — so capabilities ship as markdown instructions the model follows, not code changes.
+    </p>
+    <div class="role-grid" style="margin-top:var(--space-5);">
+      <div class="role-card">
+        <div class="role-mono">N</div>
+        <div>
+          <p class="role-name">node-diagnostics</p>
+          <p class="role-desc">Quick node health check — identity, connectivity, EPs, version, flags. Ask: <em>"What's up with node X?"</em></p>
+          <span class="fileref">node-diagnostics/SKILL.md</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">E</div>
+        <div>
+          <p class="role-name">ep-diagnostics</p>
+          <p class="role-desc">Endpoint health check — serial lookup, connection events, node assignment, last-seen.</p>
+          <span class="fileref">ep-diagnostics/SKILL.md</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">I</div>
+        <div>
+          <p class="role-name">node-investigation</p>
+          <p class="role-desc">Multi-day investigation with worklog + summary artifacts. Structured root-cause analysis across all data sources.</p>
+          <span class="fileref">node-investigation/SKILL.md</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">H</div>
+        <div>
+          <p class="role-name">endpoint-history</p>
+          <p class="role-desc">Full EP activity timeline via BigQuery <span class="mono">endpoint_connections</span> table. Connectivity gaps, gateway history, silent periods.</p>
+          <span class="fileref">endpoint-history/SKILL.md</span>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">V</div>
+        <div>
+          <p class="role-name">node-version-release-assistant</p>
+          <p class="role-desc">Firmware release validation — pre-release checks, early rollout guardrails, regression analysis. Read-only on production.</p>
+          <span class="fileref">node-version-release-assistant/SKILL.md</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 8 — SAFETY MODEL + GET STARTED
+================================================================ -->
+<section class="slide tall" id="s8">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Safety + get started</div>
+    <h2 class="display-3">Production-safe by default.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      The server applies a layered safety model. Staging-only writes are enforced at the tool level, not by policy alone — mistakes produce errors, not silent production mutations.
+    </p>
+    <div class="durable-list">
+      <div class="durable" data-kind="always">
+        <div class="badge">R</div>
+        <div>
+          <div class="name">Read tools — always allowed</div>
+          <div class="desc">MongoDB, BigQuery, Rapid7, OTA queries, OTSN reads, router status, node diagnostics. No environment restriction.</div>
+        </div>
+      </div>
+      <div class="durable" data-kind="warn">
+        <div class="badge">W</div>
+        <div>
+          <div class="name">Write tools — staging only</div>
+          <div class="desc">SSH/SCP, Tinc management, Playwright, test helpers — guarded by <span class="mono">validate_staging_only</span>. Pass <span class="mono">environment="staging"</span> explicitly. Design review tools write local files only.</div>
+        </div>
+      </div>
+      <div class="durable" data-kind="blocked">
+        <div class="badge">K</div>
+        <div>
+          <div class="name">Kill switch — MCP_READ_ONLY_MODE=1</div>
+          <div class="desc">Blocks all <span class="mono">read_write</span> tools at the MCP layer — regardless of per-tool logic. Set in environment before starting the server.</div>
+        </div>
+      </div>
+    </div>
+    <div class="ask">
+      <h3>Get started in 3 steps</h3>
+      <ul>
+        <li>Clone <span class="mono">~/Repos/augury-iot-mcp</span>, create venv, <span class="mono">pip install -r requirements.txt</span>, copy <span class="mono">.env.example</span>, run <span class="mono">scripts/install_check.py</span></li>
+        <li>Add the MCP stanza to your client config (<span class="mono">~/.cursor/mcp.json</span> for Cursor, <span class="mono">claude_desktop_config.json</span> for Claude Desktop) and reload</li>
+        <li>Ask: <em>"Run node-diagnostics for node &lt;uuid&gt;"</em> — or try adding your own tool in ~30 min with the <span class="mono">add-mcp-tool</span> skill</li>
+      </ul>
+    </div>
+    <button class="appendix-toggle" id="appendixToggle" aria-expanded="false" aria-controls="appendix" style="margin-top:var(--space-6);">
+      <span>Open code reference appendix</span>
+      <span class="mono" style="font-size:11px;color:var(--ink-mute);">↓</span>
+    </button>
+  </div>
+</section>
+
+<!-- ================================================================
+     APPENDIX (collapsible)
+================================================================ -->
+<aside class="appendix" id="appendix">
+  <div class="appendix-inner">
+    <div class="eyebrow">Appendix · code reference</div>
+    <h2>Where the claims live in-repo.</h2>
+    <p class="body" style="max-width:64ch;">
+      Open <span class="mono">~/Repos/augury-iot-mcp</span> beside this deck. All excerpts match the repo.
+    </p>
+
+    <h3>Tool registration — registry.py</h3>
+    <div class="code-anchor light">
+      <div class="code-header"><span class="fileref">tools/core/registry.py · excerpt</span><span>tool metadata</span></div>
+<pre><span class="tok-key">class</span> ToolMeta:
+    name: str
+    description: str
+    access: <span class="tok-str">Literal["read_only", "read_write"]</span>
+    domain: str
+
+<span class="tok-cmt"># Registration example:</span>
+register_tool(
+    fn=get_node_by_uuid,
+    access=<span class="tok-str">"read_only"</span>,
+    domain=<span class="tok-str">"nodes"</span>,
+)
+register_tool(
+    fn=ssh_run_command,
+    access=<span class="tok-str">"read_write"</span>,  <span class="tok-cmt"># staging-only enforced in tool body</span>
+    domain=<span class="tok-str">"ssh"</span>,
+)</pre>
+    </div>
+
+    <h3>Production safety — validate_staging_only</h3>
+    <div class="code-anchor light">
+      <div class="code-header"><span class="fileref">tools/core/safety.py · excerpt</span><span>write guard</span></div>
+<pre><span class="tok-key">def</span> validate_staging_only(environment: str) -&gt; None:
+    <span class="tok-str">"""Raise if environment is not staging."""</span>
+    <span class="tok-key">if</span> environment != <span class="tok-str">"staging"</span>:
+        <span class="tok-key">raise</span> ValueError(
+            <span class="tok-str">f"This tool only runs in staging. Got: {environment}"</span>
+        )
+
+<span class="tok-cmt"># Usage in every write tool:</span>
+<span class="tok-key">async def</span> ssh_run_command(input: SSHInput) -&gt; ToolResult:
+    validate_staging_only(input.environment)</pre>
+    </div>
+
+    <h3>Adding a new tool — 30-minute path</h3>
+    <div class="code-anchor light">
+      <div class="code-header"><span class="fileref">add-mcp-tool/SKILL.md · minimal path</span><span>skill excerpt</span></div>
+<pre><span class="tok-cmt"># Minimal path to a new tool</span>
+<span class="tok-num">1.</span> Pydantic input model in right tools/&lt;domain&gt;/ file
+<span class="tok-num">2.</span> One function → one backend call
+<span class="tok-num">3.</span> Register in tools/core/registry.py (read/write hint)
+<span class="tok-num">4.</span> Register in main.py
+<span class="tok-num">5.</span> scripts/install_check.py if new env var required
+
+<span class="tok-cmt"># The AI orchestrates; the tool does one thing.</span></pre>
+    </div>
+
+    <h3>Tech stack</h3>
+    <div class="code-anchor light">
+      <div class="code-header"><span class="fileref">requirements.txt · key deps</span><span>versions</span></div>
+<pre>pymongo&gt;=4.0
+google-cloud-bigquery&gt;=3.0
+paramiko&gt;=3.0          <span class="tok-cmt"># SSH/SCP</span>
+playwright&gt;=1.40
+motor&gt;=3.0             <span class="tok-cmt"># async mongo</span>
+fastmcp&gt;=0.9           <span class="tok-cmt"># MCP server framework</span>
+pydantic&gt;=2.0</pre>
+    </div>
+
+    <h3>References</h3>
+    <div class="reading-list">
+      <a class="reading-item" href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">
+        <div class="who">Anthropic / MCP<br><span class="micro">Model Context Protocol</span></div>
+        <div class="takeaway">The open protocol that lets AI assistants call tools over stdio. augury-iot-mcp is a first-party MCP server implementation.</div>
+        <span class="chip">↗</span>
+      </a>
+      <a class="reading-item" href="https://cursor.com/blog/scaling-agents" target="_blank" rel="noopener">
+        <div class="who">Cursor<br><span class="micro">Scaling autonomous coding</span></div>
+        <div class="takeaway">Planner / Worker / Judge as production architecture. The "dumb tools, smart AI" design follows the same separation principle.</div>
+        <span class="chip">↗</span>
+      </a>
+      <a class="reading-item" href="https://addyosmani.com/blog/long-running-agents/" target="_blank" rel="noopener">
+        <div class="who">Addy Osmani<br><span class="micro">Long-running Agents</span></div>
+        <div class="takeaway">Three walls (context, state, verification). Context is the hardest: tools give the AI real, live context it cannot infer from code alone.</div>
+        <span class="chip">↗</span>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<!-- ================================================================
+     BOTTOM NAV
+================================================================ -->
+<nav class="nav" aria-label="Slide navigation">
+  <button onclick="prevSlide()" aria-label="Previous slide">← Prev</button>
+  <span class="counter" id="counter">01 / 08</span>
+  <button class="primary" onclick="nextSlide()" aria-label="Next slide">Next →</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('section.slide')];
+  const dotsHost = document.getElementById('dots');
+  slides.forEach(() => {
+    const d = document.createElement('span');
+    d.className = 'dot';
+    dotsHost.appendChild(d);
+  });
+
+  function currentIndex() {
+    let best = 0, dist = Infinity;
+    slides.forEach((s, i) => {
+      const x = Math.abs(s.getBoundingClientRect().top);
+      if (x < dist) { dist = x; best = i; }
+    });
+    return best;
+  }
+  function go(i) {
+    slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({behavior:'smooth'});
+  }
+  function nextSlide() { go(currentIndex() + 1); }
+  function prevSlide() { go(currentIndex() - 1); }
+
+  function update() {
+    const i = currentIndex();
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('counter').textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    [...dotsHost.children].forEach((d, idx) => d.classList.toggle('active', idx === i));
+  }
+
+  if ('IntersectionObserver' in window) {
+    const seen = new WeakSet();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && !seen.has(e.target)) {
+          seen.add(e.target);
+          e.target.classList.add('appearing');
+        }
+      });
+    }, { threshold: 0.18 });
+    document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+  }
+
+  addEventListener('scroll', update, {passive: true});
+  addEventListener('resize', update);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault(); nextSlide();
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault(); prevSlide();
+    }
+  });
+
+  const toggle = document.getElementById('appendixToggle');
+  const appendix = document.getElementById('appendix');
+  toggle.addEventListener('click', () => {
+    const open = appendix.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('span').textContent = open ? 'Close appendix' : 'Open code reference appendix';
+    if (open) {
+      setTimeout(() => appendix.scrollIntoView({behavior: 'smooth'}), 50);
+    }
+  });
+
+  update();
+</script>
+</body>
+</html>

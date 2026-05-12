@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Speaker Notes — augury-iot-mcp</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 820px; margin: 0 auto; padding: 48px 32px; background: #F8F7F4; color: #0E1116; }
+  h1 { font-size: 28px; letter-spacing: -.03em; margin-bottom: 6px; }
+  .meta { font-family: monospace; font-size: 12px; color: #8A8F99; margin-bottom: 40px; }
+  h2 { font-size: 18px; letter-spacing: -.02em; margin: 40px 0 8px; border-top: 1px solid rgba(14,17,22,.10); padding-top: 24px; }
+  p, li { font-size: 15px; line-height: 1.6; color: #4A5161; }
+  code { font-family: monospace; font-size: 13px; background: rgba(14,17,22,.06); padding: 2px 6px; border-radius: 4px; }
+  ul { padding-left: 1.4rem; }
+  li { margin-bottom: 6px; }
+  .slide-num { font-family: monospace; font-size: 11px; color: #8A8F99; letter-spacing: .1em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<h1>augury-iot-mcp — Speaker Notes</h1>
+<p class="meta">8 slides · sense &amp; connect · 2026-05-12</p>
+
+<p><strong>Story arc:</strong> We built an MCP server that gives Cursor native IoT device access. It follows a strict "dumb tools, smart AI" philosophy — tools are atoms, skills are playbooks. A real investigation (Cassia OTA loop) shows the value. Safety is production-safe by default. You can add a new tool in ~30 minutes.</p>
+
+<h2><span class="slide-num">Slide 01 /</span> Cover — 40 tools. One thread.</h2>
+<ul>
+  <li>Open with the core value prop: your AI assistant can now query MongoDB, BigQuery, SSH into nodes, and correlate across all of it without copy-paste.</li>
+  <li>Emphasize "one thread" — the investigation stays coherent end-to-end.</li>
+  <li>Note the tech strip: Python + MCP protocol + Cursor + MongoDB + BigQuery.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 02 /</span> The gap — Cursor knows code, IoT devices speak data</h2>
+<ul>
+  <li>Start with the pain: "How many of you have copy-pasted a Rapid7 log into Cursor?" — the room will nod.</li>
+  <li>Three walls: no device state, no live logs, no cross-system correlation. Each one is a productivity tax.</li>
+  <li>The thesis: augury-iot-mcp eliminates the copy-paste layer.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 03 /</span> Philosophy — Dumb tools, smart AI</h2>
+<ul>
+  <li>This is the most important slide. The design decision that keeps tools maintainable.</li>
+  <li>Tool = atom: one backend, returns raw data, no opinions. Add in ~30 min.</li>
+  <li>Skill = playbook: markdown instructions in <code>.cursor/skills/</code> the model follows.</li>
+  <li>Emphasize: "The AI orchestrates. The tool just fetches."</li>
+  <li>Counter-intuitive: the dumber the tool, the more composable the system.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 04 /</span> Architecture — Cursor ↔ stdio ↔ 40 tools</h2>
+<ul>
+  <li>Show the config stanza — it's four lines. This is the total onboarding overhead.</li>
+  <li>Walk through: clone → install → copy .env → run install_check.py → add stanza → reload Cursor.</li>
+  <li>Mention: <code>scripts/install_check.py</code> validates all credentials before first use — green means go.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 05 /</span> Tool catalog — 40 tools, 11 categories</h2>
+<ul>
+  <li>Don't narrate every tool. Pick two or three that surprise the audience.</li>
+  <li>Good picks: <code>bigquery_run_query</code> (raw BQ access), <code>create_design_review</code> (DR via MCP), <code>playwright_set_ota_channel_sync</code> (browser automation for OTA).</li>
+  <li>Emphasize: staging-only writes are enforced in tool code, not just by convention.</li>
+  <li>Point to <code>TOOLS.md</code> for the full reference.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 06 /</span> Use case — CASSIA OTA Investigation</h2>
+<ul>
+  <li>This is the proof slide. Walk the tool chain left-to-right.</li>
+  <li>"We saw three CASSIA gateways stuck. OTA kept offering the same firmware package."</li>
+  <li>Show the flow: MongoDB for node state → BigQuery for EP history → Rapid7 for OTA logs → SSH into the node → code in halo-node-buildroot.</li>
+  <li>Root cause: <code>augury_update</code> exits 253 = login failed to the internal Cassia API at <code>10.10.10.254</code>.</li>
+  <li>Takeaway: One Cursor session. One thread. No context copying. Actionable fix.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 07 /</span> Skills — Tools are atoms, skills are playbooks</h2>
+<ul>
+  <li>Six skills covering the most common investigation patterns.</li>
+  <li><code>node-diagnostics</code>: the quickest win — "What's up with node X?" in ~30 seconds.</li>
+  <li><code>node-investigation</code>: the heavy-duty one — multi-day, artifacts on disk.</li>
+  <li><code>design-assistant</code>: shows skills aren't just for diagnostics — DR workflow too.</li>
+  <li>Skills are markdown. Anyone can write one. Encourage the team to contribute.</li>
+</ul>
+
+<h2><span class="slide-num">Slide 08 /</span> Safety + get started</h2>
+<ul>
+  <li>Three-tier safety model: reads always, writes staging-only, kill switch available.</li>
+  <li>Production mutations require explicit <code>environment="staging"</code> param — enforced in code.</li>
+  <li>Get started in 3 steps — emphasize how fast the onboarding is.</li>
+  <li>Asks:
+    <ul>
+      <li>Who wants to try node-diagnostics on their next investigation?</li>
+      <li>Who has a tool idea? The <code>add-mcp-tool</code> skill walks you through it in ~30 minutes.</li>
+    </ul>
+  </li>
+</ul>
+</body>
+</html>
