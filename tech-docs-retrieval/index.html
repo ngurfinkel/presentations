@@ -936,6 +936,31 @@
   html[data-theme="dark"] .dark-toggle .icon-sun  { display: block; }
   html[data-theme="dark"] .dark-toggle .icon-moon { display: none; }
 
+
+  /* ── presentation type scale: body ≥24pt, titles ≥36pt, labels ≥16pt ── */
+  .display-1 { font-size: 88px; max-width: 16ch; }
+  .display-2 { font-size: 60px; max-width: 20ch; }          /* 45pt */
+  .lead      { font-size: 32px !important; line-height: 1.35; max-width: 56ch; }  /* 24pt */
+  .body      { font-size: 30px; line-height: 1.35; }
+  .micro     { font-size: 22px; line-height: 1.35; }         /* 16.5pt */
+  .eyebrow   { font-size: 22px; }
+  .chip      { font-size: 20px; padding: 8px 14px; }
+  .role-name { font-size: 34px; }
+  .role-desc { font-size: 28px; line-height: 1.35; }         /* 21pt */
+  .role-mono { font-size: 28px; }
+  .role-card { padding: 20px 24px; }
+  .risk-name { font-size: 30px !important; }
+  .risk-pat  { font-size: 26px !important; line-height: 1.3; }
+  .risk-row  { padding: 16px 22px; }
+  .risk-sigil{ width: 40px; height: 40px; font-size: 24px; }
+  .honesty   { font-size: 28px; line-height: 1.35; padding: 16px 22px; }
+  .term-pre  { font-size: 24px !important; line-height: 1.4; }
+  .term-title{ font-size: 20px; }
+  .wall-num  { font-size: 21px; }
+  .compare-col .body { font-size: 28px; }
+  .mono      { font-size: inherit; }
+  .brand-meta{ font-size: 16px; }
+
 </style>
 </head>
 <body>
@@ -988,10 +1013,9 @@
   <div class="slide-inner fade">
     <div class="eyebrow">The problem</div>
     <h2 class="display-2">Claude will answer anyway.</h2>
-    <p class="lead" style="margin-top:var(--space-5); max-width:60ch;">
+    <p class="lead" style="margin-top:var(--space-4); max-width:60ch;">
       "Can the Digi radio do AP and STA on different bands?"<br>
-      "What does journald do when the machine ID changes?"<br>
-      Get these wrong and a rollout breaks. A wrong answer sounds exactly like a right one.
+      Wrong answer, broken rollout — and it sounds exactly like a right one.
     </p>
 
     <div class="risk-table" style="margin-top:var(--space-5);">
@@ -999,7 +1023,7 @@
         <div class="risk-sigil" style="color:var(--risk);">✕</div>
         <div>
           <p class="risk-name">From memory</p>
-          <p class="risk-pat">Frozen at training time. No source. Our BSP shipped after the model did.</p>
+          <p class="risk-pat">Frozen at training time. Our BSP shipped after the model did.</p>
         </div>
         <div class="mono" style="color:var(--risk);">can't check it</div>
       </div>
@@ -1007,7 +1031,7 @@
         <div class="risk-sigil" style="color:var(--warn);">~</div>
         <div>
           <p class="risk-name">From the web</p>
-          <p class="risk-pat">Has a link. But it's today's internet, not the version on our board.</p>
+          <p class="risk-pat">Has a link — to today's internet, not the version on our board.</p>
         </div>
         <div class="mono" style="color:var(--warn);">wrong version</div>
       </div>
@@ -1015,16 +1039,12 @@
         <div class="risk-sigil" style="color:var(--ok);">✓</div>
         <div>
           <p class="risk-name">From technology-docs</p>
-          <p class="risk-pat">Our version of the manual. Comes back with source, version, file. Quote it.</p>
+          <p class="risk-pat">Our version of the manual, with source and file. Quote it.</p>
         </div>
         <div class="mono" style="color:var(--ok);">pinned + cited</div>
       </div>
     </div>
 
-    <p class="micro" style="margin-top:var(--space-5);">
-      Six real decisions rest on it: Digi's <span class="mono">#channels &lt;= 1</span> killed a cross-band design (PR 116).
-      systemd's journal rule shaped PR 110. The secure-boot fuse table set the factory USB path.
-    </p>
   </div>
 </section>
 
@@ -1038,42 +1058,35 @@
         <div class="role-mono">①</div>
         <div>
           <p class="role-name">Scrape and pin</p>
-          <p class="role-desc">Each vendor site or PDF becomes markdown, filed by version. A registry records the revision. CI fails if the index drifts from it.</p>
+          <p class="role-desc">Vendor site or PDF → markdown, filed by version. CI fails if the index drifts.</p>
         </div>
       </div>
       <div class="role-card">
         <div class="role-mono">②</div>
         <div>
           <p class="role-name">Embed with context</p>
-          <p class="role-desc">Split into chunks, but embed the whole page first. A chunk saying "set this bit to zero" keeps which register it was about.</p>
+          <p class="role-desc">Embed the whole page, then split. "Set this bit to zero" keeps its register.</p>
         </div>
       </div>
       <div class="role-card">
         <div class="role-mono">③</div>
         <div>
-          <p class="role-name">Search meaning and exact words</p>
-          <p class="role-desc">Meaning search plus keyword search, merged, then re-ranked. Keywords are what find <span class="mono">AD7768-1</span> — embeddings can't tell part numbers apart.</p>
+          <p class="role-name">Meaning + exact words</p>
+          <p class="role-desc">Semantic and keyword search, merged, re-ranked. Keywords find <span class="mono">AD7768-1</span>.</p>
         </div>
       </div>
       <div class="role-card">
         <div class="role-mono">④</div>
         <div>
-          <p class="role-name">Datasheets: search the picture</p>
-          <p class="role-desc">Register tables and timing diagrams die in text. So datasheet pages are searched as images. You get the page and its text back.</p>
+          <p class="role-name">Datasheets as pictures</p>
+          <p class="role-desc">Register tables die in text. Pages are searched as images. You get page + text.</p>
         </div>
       </div>
-      <div class="role-card" style="border-color:var(--accent); background:var(--accent-soft);">
+      <div class="role-card" style="border-color:var(--accent); background:var(--accent-soft); grid-column: 1 / -1;">
         <div class="role-mono">⇲</div>
         <div>
           <p class="role-name">Ship it small — Matryoshka</p>
-          <p class="role-desc">Every laptop downloads this index. The model packs the important signal into the first dimensions, so we can cut each vector to a third — <strong>228 MB → 76 MB</strong> — by slicing, not re-embedding.</p>
-        </div>
-      </div>
-      <div class="role-card">
-        <div class="role-mono">⑤</div>
-        <div>
-          <p class="role-name">Serve fast</p>
-          <p class="role-desc">Everything loads at startup, not on your first question. Every result says where it came from and which search found it.</p>
+          <p class="role-desc">Every laptop downloads this index. The model packs the signal into the first dimensions, so we slice each vector to a third: <strong>228 MB → 76 MB</strong>. No re-embedding.</p>
         </div>
       </div>
     </div>
@@ -1082,41 +1095,38 @@
 
 <section class="slide tall" id="s4">
   <div class="slide-inner fade">
-    <div class="eyebrow">Memory · web · technology-docs</div>
+    <div class="eyebrow">Real timings · 377 of my Claude Code sessions</div>
     <h2 class="display-2">Three ways to answer. Timed.</h2>
-    <p class="lead" style="margin-top:var(--space-5); max-width:60ch;">
-      Real tool timings from my Claude Code sessions — two months, 377 sessions.
-    </p>
 
     <div class="risk-table" style="margin-top:var(--space-5);">
-      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 240px;">
+      <div class="risk-row" style="grid-template-columns:40px 1fr 190px 300px;">
         <div class="risk-sigil">1</div>
-        <div><p class="risk-name">Memory</p><p class="risk-pat">what the model already knows</p></div>
+        <div><p class="risk-name">Memory</p></div>
         <div class="mono" style="font-weight:600;">~0 s</div>
         <div class="risk-pat">no source · no version</div>
       </div>
-      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 240px;">
+      <div class="risk-row" style="grid-template-columns:40px 1fr 190px 300px;">
         <div class="risk-sigil">2</div>
-        <div><p class="risk-name">Web</p><p class="risk-pat">fetch a page · run a search</p></div>
+        <div><p class="risk-name">Web</p></div>
         <div class="mono" style="font-weight:600;">4.3 s · 7.5 s</div>
         <div class="risk-pat">a link · today's version</div>
       </div>
-      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 240px; background:var(--risk-soft);">
+      <div class="risk-row" style="grid-template-columns:40px 1fr 190px 300px; background:var(--risk-soft);">
         <div class="risk-sigil" style="color:var(--risk);">3</div>
-        <div><p class="risk-name">technology-docs — before</p><p class="risk-pat">index loaded on the first question</p></div>
+        <div><p class="risk-name">technology-docs — before</p></div>
         <div class="mono" style="font-weight:600; color:var(--risk);">11.5 s</div>
         <div class="risk-pat">source · our version · file</div>
       </div>
-      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 240px; background:var(--ok-soft);">
+      <div class="risk-row" style="grid-template-columns:40px 1fr 190px 300px; background:var(--ok-soft);">
         <div class="risk-sigil" style="color:var(--ok);">3</div>
-        <div><p class="risk-name">technology-docs — now</p><p class="risk-pat">loaded at startup</p></div>
+        <div><p class="risk-name">technology-docs — now</p></div>
         <div class="mono" style="font-weight:600; color:var(--ok);">0.5 s</div>
         <div class="risk-pat">source · our version · file</div>
       </div>
     </div>
 
     <div class="honesty">
-      <strong>It was slower than the web.</strong> So Claude used the web. Fixing startup made it 9× faster than a web fetch — and it answers for the version on the board.
+      <strong>It was slower than the web, so Claude used the web.</strong> Now 9× faster than a fetch — for the version on the board.
     </div>
   </div>
 </section>
@@ -1136,27 +1146,15 @@
       </div>
       <pre class="term-pre">search_docs("fastboot getvar serialno", source="digi")
 
-Searched `digi` @ `dey-5.0`
-### [digi DEY 5.0] u-boot-bootloader-connectcore-mp25.md
-    U-Boot bootloader &gt; Supported interfaces &gt; Fastboot support
-### [digi DEY 5.0] recover-your-device-connectcore-mp25.md
-    Recover your device &gt; Re-program bootloader from USB OTG using Fastboot</pre>
+[digi DEY 5.0] u-boot-bootloader-connectcore-mp25.md
+    U-Boot bootloader &gt; Fastboot support
+[digi DEY 5.0] recover-your-device-connectcore-mp25.md
+    Re-program bootloader from USB OTG using Fastboot</pre>
     </div>
 
-    <div class="compare" style="margin-top:var(--space-5); grid-template-columns:1fr 1fr 1fr;">
-      <div class="compare-col" style="padding:16px 18px;">
-        <div class="wall-num">What's in it</div>
-        <p class="body" style="margin-top:6px;"><strong>51</strong> sources · <strong>78k</strong> chunks · <strong>487</strong> datasheet pages</p>
-      </div>
-      <div class="compare-col" style="padding:16px 18px;">
-        <div class="wall-num">How we know it works</div>
-        <p class="body" style="margin-top:6px;">20 real past queries replayed on every change · 12/12 smoke · 271 tests</p>
-      </div>
-      <div class="compare-col" style="padding:16px 18px;">
-        <div class="wall-num">Adding a source</div>
-        <p class="body" style="margin-top:6px;">Scrape → pin version → rebuilt weekly. A log shows what people asked and missed.</p>
-      </div>
-    </div>
+    <p class="body" style="margin-top:var(--space-5);">
+      <strong>51</strong> sources · <strong>78k</strong> chunks · <strong>487</strong> datasheet pages · 20 real past queries replayed on every change · 271 tests
+    </p>
 
     <p class="micro" style="margin-top:var(--space-5);">
       <span class="mono">make install-mcp</span> · <span class="mono">augurysys/augury-iot-technology-docs</span>
