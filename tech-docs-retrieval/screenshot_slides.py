@@ -36,6 +36,14 @@ def main() -> None:
                     const slide = document.querySelectorAll('section.slide')[index];
                     if (!slide) return [];
                     const bad = [];
+                    const inner = slide.querySelector('.slide-inner');
+                    const topbar = document.querySelector('.topbar');
+                    if (inner && topbar) {
+                        const first = inner.firstElementChild || inner;
+                        const t = first.getBoundingClientRect().top;
+                        const tb = topbar.getBoundingClientRect().bottom;
+                        if (t < tb - 2) bad.push({side: 'top', el: 'first content', px: Math.round(t), topbar: Math.round(tb)});
+                    }
                     slide.querySelectorAll('*').forEach(el => {
                         const r = el.getBoundingClientRect();
                         const tag = el.tagName.toLowerCase();
