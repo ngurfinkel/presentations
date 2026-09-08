@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
-<title>Technology Docs Retrieval — what 20 replayed queries found</title>
+<title>Technology Docs — vendor documentation the agent can cite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -949,7 +949,7 @@
       <span class="brand-mark">T</span>
       <span>
         <span style="display:block">augury-iot-technology-docs</span>
-        <span class="brand-meta">5 slides · measured retrieval</span>
+        <span class="brand-meta">5 slides · what it is, how it works</span>
       </span>
     </div>
     <div class="dots" id="dots"></div>
@@ -970,173 +970,117 @@
       <span class="chip"><span class="chip-dot"></span>GenAI Guild · 5 min</span>
       <span class="chip accent">augury-iot-technology-docs</span>
     </div>
-    <h1 class="display-1">The docs search was the slowest way to answer the question.</h1>
+    <h1 class="display-1">Vendor docs the agent can actually cite.</h1>
     <p class="lead" style="margin-top:var(--space-4); font-size:var(--t-4); letter-spacing:-.02em;">
-      51 vendor doc sets. A semantic index. And for a month, <strong>every filtered query returned nothing</strong> — silently.
-      I instrumented it against <strong>real recorded usage</strong>, and the numbers said something I did not expect.
+      <strong>51 third-party doc sets</strong> — Yocto, systemd, SWUpdate, Digi DEY, BlueZ, and the datasheets under our boards —
+      pinned to the versions we ship, indexed, and served to Claude as an MCP tool.
     </p>
     <p class="lead">
-      This is not a "we built a RAG" talk. It is what <strong>20 replayed production queries</strong> revealed:
-      one unfinished migration, a 2021 model as the real bottleneck, and <strong>one hypothesis of mine that measurement killed</strong>.
+      When an agent is about to assert how somebody else's component behaves, it <strong>searches this first and quotes the line</strong>.
+      The alternative is a confident answer from training memory, or a slow trip to the public internet.
     </p>
     <p class="micro" style="margin-top:var(--space-6);">
-      <span class="mono">Nathan Gurfinkel</span> · Sense &amp; Connect · every number here is measured, none estimated
+      <span class="mono">/tech-docs</span> · <span class="mono">search_docs</span> · <span class="mono">search_datasheets</span> · every number in this deck is measured
     </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 2 — THREE WAYS TO ANSWER, TIMED
+     SLIDE 2 — THE PROBLEM
 ================================================================ -->
 <section class="slide tall" id="s2">
   <div class="slide-inner fade">
-    <div class="eyebrow">Where an agent gets a vendor fact</div>
-    <h2 class="display-2">Three paths. I had never timed them.</h2>
+    <div class="eyebrow">What it solves</div>
+    <h2 class="display-2">Firmware decisions turn on vendor facts the model cannot know.</h2>
     <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
-      When Claude needs to know what <span class="mono">SYSTEMD_SERVICE</span> does, or whether a Digi radio can run AP and STA
-      cross-band, it has three options. Latencies below are <strong>measured from my own transcripts</strong> — 377 sessions, not a benchmark.
+      Can the Digi radio run AP and STA on different bands? What does journald do when <span class="mono">machine_id</span> changes under it?
+      Is putting systemd units in the rootfs tree idiomatic Yocto? These are <strong>the questions that cost a rollout when answered wrong</strong>
+      — and they are exactly where a plausible wrong answer is indistinguishable from a right one.
     </p>
 
     <div class="risk-table" style="margin-top:var(--space-5);">
       <div class="risk-row">
-        <div class="risk-sigil">1</div>
+        <div class="risk-sigil" style="color:var(--risk);">✕</div>
         <div>
-          <p class="risk-name">Model's own knowledge</p>
-          <p class="risk-pat">~0 s. No citation, no version. Confidently wrong about a 2024 BSP is indistinguishable from right.</p>
+          <p class="risk-name">Training memory</p>
+          <p class="risk-pat">Unversioned, uncitable, frozen at cutoff. DEY 5.0 shipped after the model did. It will answer anyway.</p>
         </div>
-        <div class="mono" style="font-weight:600;">instant</div>
+        <div class="mono" style="color:var(--risk);">no citation</div>
       </div>
       <div class="risk-row">
-        <div class="risk-sigil">2</div>
+        <div class="risk-sigil" style="color:var(--warn);">~</div>
         <div>
-          <p class="risk-name">WebFetch / WebSearch</p>
-          <p class="risk-pat">Current and citable, but it is the public internet, not the version we ship. n=140 / n=41.</p>
+          <p class="risk-name">The public web</p>
+          <p class="risk-pat">Citable and current — but current for the internet, not for the BSP revision on our boards. Forum answers rank beside the manual.</p>
         </div>
-        <div class="mono" style="font-weight:600;">4.25 s / 7.46 s</div>
+        <div class="mono" style="color:var(--warn);">wrong version</div>
       </div>
-      <div class="risk-row" style="background:var(--risk-soft);">
-        <div class="risk-sigil" style="color:var(--risk);">3</div>
+      <div class="risk-row" style="background:var(--ok-soft);">
+        <div class="risk-sigil" style="color:var(--ok);">✓</div>
         <div>
-          <p class="risk-name">technology-docs (pinned, versioned, ours)</p>
-          <p class="risk-pat">The right answer architecturally — and it was <strong>the slowest option on the table</strong>. n=26.</p>
+          <p class="risk-name">technology-docs</p>
+          <p class="risk-pat">The manual for <em>our</em> pinned version, chunked and searchable, returned with source, version and file path. Quote the line; cite the chunk.</p>
         </div>
-        <div class="mono" style="font-weight:600; color:var(--risk);">11.54 s</div>
+        <div class="mono" style="color:var(--ok);">pinned + cited</div>
       </div>
-    </div>
-
-    <div class="honesty">
-      <strong>That is the whole adoption story.</strong> The local, versioned, citable index was <strong>2.7× slower than fetching a web page</strong>,
-      so the model reasonably preferred the web. Usage went 12 → 11 → 3 calls a month. Nobody filed a bug; it just quietly lost.
     </div>
 
     <p class="micro" style="margin-top:var(--space-5);">
-      Cause: the embedding model and a 169 MB index loaded <strong>inside the first query</strong>. Warm at startup instead → <strong>0.47 s</strong>, now ~9× faster than WebFetch.
+      Six shipped decisions rest on it so far: Digi's <span class="mono">#channels &lt;= 1</span> killed a cross-band re-mirror (PR 116); systemd's
+      "rotate the journal on machine_id mismatch" grounded PR 110; the secure-boot fuse ladder set the manufacturing USB path; <span class="mono">SYSTEMD_SERVICE</span> reverted a non-idiomatic change.
     </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 3 — THE SILENT FAILURE
+     SLIDE 3 — HOW IT WORKS
 ================================================================ -->
 <section class="slide tall" id="s3">
   <div class="slide-inner fade">
-    <div class="eyebrow">What instrumenting it found</div>
-    <h2 class="display-2">Seven of seven filtered queries returned nothing.</h2>
-    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
-      I replayed the 20 <span class="mono">search_docs</span> calls Claude actually made between July and September.
-      Every query that narrowed to one source came back empty — and had for a month.
-    </p>
-
-    <div class="term-window" style="margin-top:var(--space-5);">
-      <div class="term-header">
-        <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="term-title">the failure, and why nobody saw it</span>
-      </div>
-      <pre class="term-pre">search_docs("fastboot getvar serialno", source="digi")
-→ <span style="color:#B42318">No results found.</span>          # indistinguishable from a genuine miss
-
-registry resolves:  version = "dey-5.0"
-index metadata:     version = "DEY 5.0 / ConnectCore MP25"
-                              ^ never rebuilt after raw/ moved to versioned paths
-
-check_registry index → <span style="color:#B42318">FAIL: 41 of 51 sources adrift</span></pre>
-    </div>
-
-    <div class="compare" style="margin-top:var(--space-5); grid-template-columns:1fr 1fr;">
-      <div class="compare-col" style="padding:18px 20px;">
-        <div class="wall-num">Before</div>
-        <p class="body" style="margin-top:8px;">
-          <strong>7 / 20</strong> queries zero-result<br>
-          <strong>7 / 7</strong> filtered queries dead<br>
-          <strong>26.75%</strong> of chunks partly unembeddable<br>
-          largest chunk <strong>97,742 chars</strong><br>
-          index release: <span class="mono">unknown</span>
-        </p>
-      </div>
-      <div class="compare-col" style="padding:18px 20px; background:var(--ok-soft);">
-        <div class="wall-num">After</div>
-        <p class="body" style="margin-top:8px;">
-          <strong>0</strong> zero-result<br>
-          <strong>0 / 7</strong> filtered queries dead<br>
-          <strong>51 / 51</strong> sources reachable<br>
-          ceiling enforced, verified on 3,001 chunks<br>
-          smoke <strong>12 / 12</strong> hit@5
-        </p>
-      </div>
-    </div>
-
-    <p class="micro" style="margin-top:var(--space-5);">
-      The migration was finished everywhere except the index: paths moved, search became version-aware, smoke fixtures updated — <strong>the store was never rebuilt</strong>. A CI gate now fails on exactly this.
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 4 — WHAT ACTUALLY MOVED QUALITY
-================================================================ -->
-<section class="slide tall" id="s4">
-  <div class="slide-inner fade">
-    <div class="eyebrow">The real bottleneck was the model</div>
-    <h2 class="display-2">A 2021 encoder was shaping the whole corpus.</h2>
-    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
-      <span class="mono">all-mpnet-base-v2</span> truncates at <strong>384 word-pieces</strong>. Our chunks reach ~1,011.
-      So a quarter of the index was indexed, returned in full, and <strong>invisible to search past its first 38%</strong>.
-    </p>
+    <div class="eyebrow">How it works</div>
+    <h2 class="display-2">Scrape once, pin the version, search three ways.</h2>
 
     <div class="role-grid" style="margin-top:var(--space-5);">
       <div class="role-card">
-        <div class="role-mono">⇥</div>
+        <div class="role-mono">①</div>
         <div>
-          <p class="role-name">Long-context model</p>
-          <p class="role-desc"><span class="mono">nomic-embed-text-v1.5</span> — 8192 tokens, mean pooling, Apache 2.0. Ceiling gone rather than worked around. EmbeddingGemma is license-gated; jina-v3 is non-commercial.</p>
+          <p class="role-name">Ingest &amp; pin</p>
+          <p class="role-desc">mdfier scrapes each vendor site or PDF to markdown under <span class="mono">raw/&lt;source&gt;/&lt;version&gt;/</span>. <span class="mono">versions.yaml</span> records the upstream revision and a content hash; CI gates fail on drift between registry and index.</p>
         </div>
       </div>
       <div class="role-card">
-        <div class="role-mono">◫</div>
+        <div class="role-mono">②</div>
         <div>
-          <p class="role-name">Late chunking</p>
-          <p class="role-desc">Embed the document, <em>then</em> pool per chunk. A chunk saying "this bit must be zero" now carries which register its page discussed. Needs mean pooling — which is why Qwen3, despite 32K context, cannot do it.</p>
+          <p class="role-name">Chunk &amp; embed — late chunking</p>
+          <p class="role-desc">Heading-aware chunks, 900-token ceiling. <span class="mono">nomic-embed-text-v1.5</span> (8192 ctx, Apache 2.0) embeds the <em>document</em>, then mean-pools per chunk — so "this bit must be zero" carries which register its page was about.</p>
         </div>
       </div>
       <div class="role-card">
-        <div class="role-mono">⊕</div>
+        <div class="role-mono">③</div>
         <div>
-          <p class="role-name">Hybrid + rerank</p>
-          <p class="role-desc">BM25 beside the dense arm, fused by reciprocal rank, then a cross-encoder. A real search for AD7768 returned five <strong>ADS8866</strong> chunks — an embedding cannot tell part numbers apart. Lexical can.</p>
+          <p class="role-name">Search — dense + lexical + rerank</p>
+          <p class="role-desc">FAISS dense arm and BM25 arm, fused by reciprocal rank, then a cross-encoder. Lexical is what finds <span class="mono">AD7768-1</span> or <span class="mono">ROOTFS_POSTPROCESS_COMMAND</span> — an embedding cannot tell part numbers apart.</p>
         </div>
       </div>
       <div class="role-card">
-        <div class="role-mono">▦</div>
+        <div class="role-mono">④</div>
         <div>
-          <p class="role-name">Visual retrieval, MaxSim</p>
-          <p class="role-desc">487 datasheet pages embedded as <strong>images</strong>, no OCR. A register map is a table; flattening it to text is where the meaning went. Returns the page <em>and</em> its converted text, so answers still quote.</p>
+          <p class="role-name">Datasheets — search the page image</p>
+          <p class="role-desc">Register maps and timing diagrams do not survive text conversion. <span class="mono">search_datasheets</span> embeds the rendered page (ColSmol, MaxSim late interaction) and returns the page <em>plus</em> its converted text, so the answer still quotes.</p>
         </div>
       </div>
       <div class="role-card" style="border-color:var(--accent); background:var(--accent-soft);">
         <div class="role-mono">⇲</div>
         <div>
-          <p class="role-name">Matryoshka — why it matters here</p>
-          <p class="role-desc">nomic is trained so the <strong>leading dimensions carry the signal</strong>. This index ships as a GitHub Release that every laptop downloads and holds in RAM. Cutting 768→256 dims takes the FAISS file to a third and the search cost with it — <strong>by slicing vectors, not re-embedding them</strong>. One env var, no rebuild.</p>
+          <p class="role-name">Ship it small — Matryoshka</p>
+          <p class="role-desc">The index is a GitHub Release every laptop downloads and holds in RAM. nomic is Matryoshka-trained: the <strong>leading dimensions carry the signal</strong>, so 768→256 dims cuts the 239 MB FAISS file to a third and the search cost with it — <strong>by slicing stored vectors, no re-embedding</strong>. One env var, index and query read the same one.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">⑤</div>
+        <div>
+          <p class="role-name">Serve — MCP, warm at start</p>
+          <p class="role-desc">Long-lived HTTP MCP on <span class="mono">:9102</span>. Model, index and BM25 load at startup, not inside the first query. Results carry source, version, path, and which arm found them; a query log records what missed, so the corpus grows where demand is.</p>
         </div>
       </div>
     </div>
@@ -1144,42 +1088,96 @@ check_registry index → <span style="color:#B42318">FAIL: 41 of 51 sources adri
 </section>
 
 <!-- ================================================================
-     SLIDE 5 — WHAT I GOT WRONG
+     SLIDE 4 — THE COMPARISON
+================================================================ -->
+<section class="slide tall" id="s4">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Native · web · technology-docs</div>
+    <h2 class="display-2">Three ways to get a vendor fact, measured.</h2>
+    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
+      Latencies are <strong>tool-call durations from my own Claude Code transcripts</strong> — 377 sessions over two months — not a benchmark.
+      The right column is what the agent gets back.
+    </p>
+
+    <div class="risk-table" style="margin-top:var(--space-5);">
+      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 260px;">
+        <div class="risk-sigil">1</div>
+        <div><p class="risk-name">Training memory</p><p class="risk-pat">what the model "knows"</p></div>
+        <div class="mono" style="font-weight:600;">~0 s</div>
+        <div class="risk-pat">no source · no version · cannot be checked</div>
+      </div>
+      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 260px;">
+        <div class="risk-sigil">2</div>
+        <div><p class="risk-name">WebFetch · WebSearch</p><p class="risk-pat">n = 140 · n = 41</p></div>
+        <div class="mono" style="font-weight:600;">4.25 s · 7.46 s</div>
+        <div class="risk-pat">URL · whatever version the web has today</div>
+      </div>
+      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 260px; background:var(--risk-soft);">
+        <div class="risk-sigil" style="color:var(--risk);">3</div>
+        <div><p class="risk-name">technology-docs — before</p><p class="risk-pat">n = 26 · model and 169 MB index loaded inside the first query</p></div>
+        <div class="mono" style="font-weight:600; color:var(--risk);">11.54 s</div>
+        <div class="risk-pat">source · pinned version · file path</div>
+      </div>
+      <div class="risk-row" style="grid-template-columns:36px 1fr 150px 260px; background:var(--ok-soft);">
+        <div class="risk-sigil" style="color:var(--ok);">3</div>
+        <div><p class="risk-name">technology-docs — now</p><p class="risk-pat">warm median, 20 replayed production queries, hybrid + rerank on</p></div>
+        <div class="mono" style="font-weight:600; color:var(--ok);">0.47 s</div>
+        <div class="risk-pat">source · pinned version · file path · retrieval arm</div>
+      </div>
+    </div>
+
+    <div class="honesty">
+      <strong>The slow row explains two months of low usage.</strong> The local, versioned, citable index was 2.7× slower than fetching a web page, so the model reasonably preferred the web.
+      Warming at startup flipped it to ~9× faster than WebFetch — and unlike the web, it answers for the version on the board.
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 5 — USING IT
 ================================================================ -->
 <section class="slide tall" id="s5">
   <div class="slide-inner fade">
-    <div class="eyebrow">The slide I would rather not have</div>
-    <h2 class="display-2">Measurement killed my best idea.</h2>
+    <div class="eyebrow">Using it</div>
+    <h2 class="display-2">One skill, two tools, a quoted line.</h2>
     <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
-      26.75% of chunks were being truncated by the encoder. Obvious fix: make chunks smaller. I measured the truncation,
-      argued from it, shipped a 300-token cap, and rebuilt the index.
+      The skill <span class="mono">/tech-docs</span> tells the agent <em>when</em>: before asserting how a third-party component behaves, search here and cite the chunk.
+      It also says what is <strong>not</strong> here — Augury's own systems live in <span class="mono">augury-dev-context</span> and the IoT wiki.
     </p>
 
     <div class="term-window" style="margin-top:var(--space-5);">
       <div class="term-header">
         <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="term-title">the regression that caught it</span>
+        <span class="term-title">search_docs · real output</span>
       </div>
-      <pre class="term-pre">chunk cap 900 → 300      truncated chunks: 26.75% → 0.15%   <span style="color:#0E7C3A">✓ as predicted</span>
+      <pre class="term-pre">search_docs("fastboot getvar serialno unique device ID U-Boot", source="digi")
 
-smoke hit@5              12/12 → <span style="color:#B42318">10/12</span>
-"OpenSSL certificate authority"  → <span style="color:#B42318">ca-pl.md</span>   # a Polish page, for an English query
-"SWUpdate OTA process"           → swupdate's own doc pushed out of top-5</pre>
+Searched `digi` @ `dey-5.0` · index `local-3e4b885`
+### [digi DEY 5.0 (dey-5.0)] raw/digi/dey-5.0/u-boot-bootloader-connectcore-mp25.md
+    — U-Boot bootloader &gt; Supported interfaces &gt; Fastboot support
+    <span style="color:#0E7C3A">_both · distance 0.9215_</span>
+### [digi DEY 5.0 (dey-5.0)] raw/digi/dey-5.0/recover-your-device-connectcore-mp25.md
+    — Recover your device &gt; Re-program bootloader from USB OTG using Fastboot
+    <span style="color:#0E7C3A">_both · distance 1.0131_</span></pre>
     </div>
 
-    <div class="honesty">
-      <strong>Smaller chunks fit the encoder and lost the context that disambiguated them.</strong>
-      The metric improved and retrieval got worse. Reverted, with the finding recorded in the code — it is the argument for the long-context model, not for smaller chunks.
+    <div class="compare" style="margin-top:var(--space-5); grid-template-columns:1fr 1fr 1fr;">
+      <div class="compare-col" style="padding:16px 18px;">
+        <div class="wall-num">Coverage</div>
+        <p class="body" style="margin-top:6px;"><strong>51</strong> sources · <strong>7,834</strong> files · <strong>77,890</strong> chunks · <strong>487</strong> datasheet pages as images</p>
+      </div>
+      <div class="compare-col" style="padding:16px 18px;">
+        <div class="wall-num">Quality gates</div>
+        <p class="body" style="margin-top:6px;">20-query production replay · 12/12 smoke hit@5 · registry↔index gate in CI · <strong>271</strong> tests</p>
+      </div>
+      <div class="compare-col" style="padding:16px 18px;">
+        <div class="wall-num">Adding a source</div>
+        <p class="body" style="margin-top:6px;"><span class="mono">add-source</span> → scrape → pin version → rebuild weekly. The query log says what is being asked and missing.</p>
+      </div>
     </div>
 
-    <div class="eyebrow" style="margin-top:var(--space-7);">What I would take from this</div>
-    <p class="body" style="max-width:64ch;">
-      The deliverable was not the index. It was <strong>replaying 20 real recorded queries</strong> — which found a month-old silent
-      failure, priced three retrieval paths against each other, and then told me I was wrong within an hour of my being confident.
-      A proxy metric moving is not evidence. <strong>Anyone doing retrieval at Augury: build the replay first.</strong>
-    </p>
-    <p class="micro" style="margin-top:var(--space-6);">
-      <span class="mono">/tech-docs</span> · <span class="mono">scripts/embeddings/regression.py --compare before.json after.json</span> · 271 tests
+    <p class="micro" style="margin-top:var(--space-5);">
+      <span class="mono">make install-mcp</span> · <span class="mono">~/.claude/skills/tech-docs</span> · repo <span class="mono">augurysys/augury-iot-technology-docs</span>
     </p>
   </div>
 </section>

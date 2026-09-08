@@ -5,14 +5,10 @@
 A 5-minute GenAI Guild talk on rebuilding retrieval for
 `augurysys/augury-iot-technology-docs` — 51 vendor doc sets behind an MCP server.
 
-The talk is not about building a RAG index. It is about **instrumenting one that
-already existed** against real recorded usage, and what that measurement found:
-
-1. A month-old silent failure — every source-filtered query returned nothing.
-2. The local index was the **slowest** of the three ways an agent can answer a
-   vendor question.
-3. A 2021 embedding model was shaping the corpus around its own limits.
-4. One of my own hypotheses, killed by the regression set within an hour.
+The talk explains **what technology-docs is, what it solves, and how it works**,
+and measures the three ways an agent can get a vendor fact — training memory,
+the public web, and this index — against each other on latency and on what
+comes back (source, version, citability).
 
 ## Audience
 
@@ -30,18 +26,18 @@ instead of EP side, with instrumented numbers rather than anecdotes.
 - **5 slides, 5 minutes.** One idea per slide.
 - **Every number measured.** No estimates, no illustrative figures. If a number
   is on a slide it came from a command in the appendix.
-- Include the failure slide. It is the most useful thing in the deck.
-- Matryoshka is covered on slide 4 as a shipping-cost lever, not as a novelty.
+- Matryoshka is covered on slide 3 as a shipping-cost lever, not as a novelty.
+- The before/after latency row stays: it is the honest reason usage was low.
 
 ## Slide map
 
 | # | Title | Job |
 |---|---|---|
-| 1 | The docs search was the slowest way to answer | Hook with the counter-intuitive measured fact |
-| 2 | Three paths, timed | Native vs web vs docs latency from real transcripts; why adoption died |
-| 3 | Seven of seven filtered queries returned nothing | The silent failure, cause, before/after |
-| 4 | A 2021 encoder was shaping the corpus | Long-context model, late chunking, hybrid+rerank, visual/MaxSim, Matryoshka |
-| 5 | Measurement killed my best idea | The reverted hypothesis; the replay harness is the deliverable |
+| 1 | Vendor docs the agent can actually cite | What it is, in one line |
+| 2 | Firmware decisions turn on vendor facts the model cannot know | The problem; memory vs web vs pinned docs; six shipped decisions |
+| 3 | Scrape once, pin the version, search three ways | Architecture: ingest, late chunking, hybrid+rerank, visual/MaxSim, Matryoshka, serving |
+| 4 | Three ways to get a vendor fact, measured | Native ~0 s · web 4.25/7.46 s · docs 11.54 s before, 0.47 s now — and what each returns |
+| 5 | One skill, two tools, a quoted line | Real output, coverage, gates, how to add a source |
 
 ## Code grounding
 
