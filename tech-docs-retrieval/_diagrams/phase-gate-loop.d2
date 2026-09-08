@@ -1,0 +1,49 @@
+direction: right
+
+work: WORK {
+  style: {
+    fill: "#FFFFFF"
+    stroke: "#0E1116"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+gate: GATE PHASE {
+  style: {
+    fill: "#EAF1FF"
+    stroke: "#1E5BFF"
+    stroke-width: 2
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+next: NEXT PHASE {
+  style: {
+    fill: "#FFFFFF"
+    stroke: "#0E1116"
+    stroke-width: 1
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+repair: REPAIR {
+  style: {
+    fill: "#FFF4E5"
+    stroke: "#B45A00"
+    stroke-width: 2
+    font-color: "#0E1116"
+    border-radius: 8
+  }
+}
+
+work -> gate: { style.stroke: "#8A8F99" }
+gate -> next: pass { style.stroke: "#0E7C3A" }
+gate -> repair: fail { style.stroke: "#B42318" }
+repair -> work: retry within budget {
+  style.stroke: "#1E5BFF"
+  style.stroke-dash: 4
+}

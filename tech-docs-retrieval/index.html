@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<title>Technology Docs Retrieval — what 20 replayed queries found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     DESIGN TOKENS — lift this :root block to reuse the template.
+     ============================================================ */
+  :root {
+    --ink: #1E2937;
+    --ink-soft: #475569;
+    --ink-mute: #94A3B8;
+    --paper: #F8FAFC;
+    --paper-2: #FFFFFF;
+    --rule: rgba(30,41,55,.10);
+    --rule-strong: rgba(30,41,55,.22);
+    --accent: #3B82F6;
+    --accent-soft: rgba(59,130,246,.10);
+    --ok: #10B981;
+    --ok-soft: rgba(16,185,129,.10);
+    --warn: #F59E0B;
+    --warn-soft: rgba(245,158,11,.10);
+    --risk: #EF4444;
+    --risk-soft: rgba(239,68,68,.10);
+    --display: "Inter","Inter Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono: "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    --rail: 96px;
+    --rail-tight: 32px;
+    --max: 1240px;
+    --t-1: 12px;
+    --t-2: 14px;
+    --t-3: 16px;
+    --t-4: 18px;
+    --t-5: 22px;
+    --t-6: 28px;
+    --t-7: 36px;
+    --t-8: 56px;
+    --t-9: 84px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 72px;
+    --shadow-soft: 0 1px 2px rgba(30,41,55,.04), 0 8px 24px rgba(30,41,55,.06);
+    --shadow-card: 0 1px 2px rgba(30,41,55,.04), 0 12px 32px rgba(30,41,55,.08);
+  }
+
+  /* ============================================================
+     RESET + BASE
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  /* Proximity (not mandatory) so tall slides remain freely scrollable —
+     mandatory snap traps the user on the slide top when content > 100vh. */
+  html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
+  body {
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--t-3);
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01","cv11";
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  code, pre, .mono { font-family: var(--mono); font-size: .92em; }
+
+  /* ============================================================
+     SLIDE FRAME
+     ============================================================ */
+  .slide {
+    min-height: 100vh;
+    scroll-snap-align: start;
+    /* Don't force snap on tall slides — let users scroll past freely. */
+    scroll-snap-stop: normal;
+    display: grid;
+    place-items: center;
+    padding: 56px var(--rail-tight) 56px;
+    position: relative;
+  }
+  /* When a slide's content exceeds the viewport, give the content room
+     at the top instead of vertically centering (which pushes it off-screen). */
+  .slide.tall { place-items: start center; padding-top: 64px; }
+  .slide-inner {
+    width: 100%;
+    max-width: var(--max);
+    padding-left: var(--rail);
+    padding-right: var(--rail);
+  }
+  @media (max-width: 1080px) {
+    .slide-inner { padding-left: var(--rail-tight); padding-right: var(--rail-tight); }
+  }
+
+  /* ============================================================
+     TYPOGRAPHY
+     ============================================================ */
+  .eyebrow {
+    font-size: var(--t-1);
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 var(--space-5);
+    font-family: var(--mono);
+  }
+  h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -.025em; }
+  .display-1 { font-size: var(--t-9); line-height: .98; letter-spacing: -.045em; max-width: 18ch; font-weight: 800; }
+  .cover .display-1 { max-width: 22em; line-height: 1.05; }
+  .display-2 { font-size: var(--t-8); line-height: 1.04; letter-spacing: -.04em; max-width: 22ch; font-weight: 700; }
+  .display-3 { font-size: var(--t-7); line-height: 1.1; letter-spacing: -.03em; max-width: 28ch; font-weight: 700; }
+  .lead {
+    font-size: var(--t-5);
+    line-height: 1.42;
+    color: var(--ink-soft);
+    max-width: 60ch;
+    margin: var(--space-5) 0 0;
+    letter-spacing: -.01em;
+  }
+  .body { font-size: var(--t-3); line-height: 1.55; color: var(--ink-soft); max-width: 64ch; }
+  .micro { font-size: var(--t-2); color: var(--ink-mute); }
+
+  /* ============================================================
+     COMPONENTS
+     ============================================================ */
+  /* Top bar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(248,247,244,.82);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar-inner {
+    max-width: var(--max); margin: 0 auto;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-5);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+  .brand-mark {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--ink); color: var(--paper);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+  }
+  .brand-meta { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: .04em; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rule-strong); transition: background .2s; }
+  .dot.active { background: var(--ink); }
+
+  /* Bottom nav */
+  .nav {
+    position: fixed; left: 50%; bottom: 18px; z-index: 50;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px;
+    background: rgba(255,255,255,.92);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px);
+  }
+  .nav button {
+    border: 0; background: transparent; color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 500;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    transition: background .15s;
+  }
+  .nav button:hover { background: rgba(14,17,22,.05); }
+  .nav button.primary { background: var(--ink); color: var(--paper); }
+  .nav button.primary:hover { background: #000; }
+  .nav .counter {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--ink-mute); padding: 0 8px; min-width: 60px; text-align: center;
+  }
+
+  /* Chip — small inline tag */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--mono); font-size: 11px;
+    background: var(--paper-2);
+    color: var(--ink-soft);
+    letter-spacing: .02em;
+  }
+  .chip .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .chip.risk { background: var(--risk-soft); color: var(--risk); border-color: transparent; }
+  a.chip:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* File ref */
+  .fileref {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-soft);
+    padding: 3px 8px;
+    background: rgba(14,17,22,.04);
+    border-radius: 6px;
+  }
+  .fileref::before { content: "▸"; color: var(--ink-mute); }
+
+  /* Tech-chip strip (footer of cover) */
+  .tech-strip {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .tech-strip .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-mute);
+    padding-right: 10px; border-right: 1px solid var(--rule);
+  }
+  .tech-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 8px;
+    background: rgba(14,17,22,.03);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .tech-chip svg { width: 16px; height: 16px; color: var(--ink); fill: currentColor; flex-shrink: 0; }
+
+  /* Code anchor block */
+  .code-anchor {
+    background: var(--ink);
+    color: #E6E9EF;
+    border-radius: 16px;
+    padding: 22px 26px;
+    font-family: var(--mono); font-size: 13px; line-height: 1.6;
+    overflow: auto;
+    box-shadow: var(--shadow-card);
+  }
+  .code-anchor.light {
+    background: var(--paper-2); color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+  .code-anchor pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .code-anchor .tok-key { color: #88C0FF; }
+  .code-anchor .tok-str { color: #B6E3B6; }
+  .code-anchor .tok-num { color: #FFB37A; }
+  .code-anchor .tok-cmt { color: #6A7079; font-style: italic; }
+  .code-anchor.light .tok-key { color: var(--accent); }
+  .code-anchor.light .tok-str { color: var(--ok); }
+  .code-anchor.light .tok-num { color: var(--warn); }
+  .code-anchor.light .tok-cmt { color: var(--ink-mute); }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px;
+    background: rgba(255,255,255,.04);
+    border-radius: 12px 12px 0 0;
+    margin: -22px -26px 16px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink-mute);
+    border-bottom: 1px solid rgba(255,255,255,.06);
+  }
+  .code-anchor.light .code-header {
+    background: rgba(14,17,22,.04);
+    border-bottom-color: var(--rule);
+    color: var(--ink-mute);
+  }
+
+  /* Phase ribbon */
+  .ribbon {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    gap: 0;
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  .ribbon-cell {
+    padding: 12px 10px 12px;
+    border-right: 1px solid var(--rule);
+    position: relative;
+  }
+  .ribbon-cell:last-child { border-right: 0; }
+  .ribbon-num {
+    font-family: var(--mono); font-size: 10px; color: var(--ink-mute);
+    letter-spacing: .08em; margin-bottom: 6px;
+  }
+  .ribbon-name {
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--ink); letter-spacing: -.01em; line-height: 1.25;
+  }
+  .ribbon-cell[data-tier="gate"] { background: var(--accent-soft); }
+  .ribbon-cell[data-tier="judge"] { background: var(--ok-soft); }
+  .ribbon-cell[data-tier="evolve"] { background: var(--warn-soft); }
+  @media (max-width: 1080px) {
+    .ribbon { grid-template-columns: repeat(7, 1fr); }
+    .ribbon-cell:nth-child(7) { border-right: 0; }
+  }
+  @media (max-width: 720px) {
+    .ribbon { grid-template-columns: repeat(4, 1fr); }
+    .ribbon-cell:nth-child(4) { border-right: 0; }
+    .ribbon-cell:nth-child(7), .ribbon-cell:nth-child(11) { border-right: 1px solid var(--rule); }
+  }
+  /* Six-step summary ribbon (loop slide) */
+  .ribbon.ribbon--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ribbon.ribbon--6 .ribbon-name { font-size: 10px; line-height: 1.2; }
+  @media (max-width: 1100px) {
+    .ribbon.ribbon--6 { grid-template-columns: repeat(3, 1fr); }
+    .ribbon.ribbon--6 .ribbon-cell:nth-child(3n) { border-right: 0; }
+  }
+  @media (max-width: 640px) {
+    .ribbon.ribbon--6 { grid-template-columns: repeat(2, 1fr); }
+    .ribbon.ribbon--6 .ribbon-cell:nth-child(2n) { border-right: 0; }
+  }
+  /* Role grid */
+  .role-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 720px) { .role-grid { grid-template-columns: 1fr; } }
+  .role-card {
+    display: grid; grid-template-columns: 56px 1fr; gap: 16px;
+    padding: 18px 22px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .role-mono {
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 12px;
+    font-family: var(--display); font-size: 24px; font-weight: 700;
+    letter-spacing: -.04em;
+  }
+  .role-name { font-size: var(--t-4); font-weight: 700; letter-spacing: -.025em; margin: 0 0 2px; }
+  .role-desc { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.5; margin: 6px 0 4px; }
+
+  /* Compact horizontal handoff flow — replaces the tall sequence diagram on slide 6.
+     Shows planner → worker → judge → repair → worker → judge → DONE in one line. */
+  .role-flow {
+    margin-top: var(--space-5);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px;
+    justify-content: center;
+  }
+  .role-flow-step {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 8px;
+    font-family: var(--mono); font-size: var(--t-2); font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .role-flow-step.done {
+    border-color: var(--ok); color: var(--ok); background: var(--ok-soft);
+  }
+  .role-flow-edge {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 70px;
+    height: 24px;
+  }
+  .role-flow-edge::before {
+    content: ""; position: absolute; left: 0; right: 6px; top: 50%;
+    height: 1px; background: var(--ink-mute);
+  }
+  .role-flow-edge::after {
+    content: ""; position: absolute; right: 0; top: 50%;
+    width: 0; height: 0; transform: translateY(-50%);
+    border-left: 6px solid var(--ink-mute);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+  }
+  .role-flow-edge.fail::before, .role-flow-edge.fail::after { background: var(--risk); border-left-color: var(--risk); }
+  .role-flow-edge.pass::before, .role-flow-edge.pass::after { background: var(--ok); border-left-color: var(--ok); }
+  .role-flow-edge-label {
+    position: relative;
+    background: var(--paper);
+    padding: 0 6px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    z-index: 1;
+  }
+  .role-flow-edge.fail .role-flow-edge-label { color: var(--risk); }
+  .role-flow-edge.pass .role-flow-edge-label { color: var(--ok); }
+
+  /* Two-column compare */
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+    margin-top: var(--space-7);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .compare > * + * { border-left: 1px solid var(--rule); }
+  @media (max-width: 720px) {
+    .compare { grid-template-columns: 1fr; }
+    .compare > * + * { border-left: 0; border-top: 1px solid var(--rule); }
+  }
+  .compare-col { padding: 24px 26px; }
+  .compare-col h4 {
+    font-size: var(--t-3); margin: 0 0 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .compare-col .scope {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink-mute); margin-bottom: 14px;
+  }
+  .compare-col ul { margin: 12px 0 0; padding: 0; list-style: none; }
+  .compare-col li {
+    padding: 10px 0; border-top: 1px solid var(--rule);
+    font-size: var(--t-2); color: var(--ink-soft);
+  }
+  .compare-col li:first-child { border-top: 0; }
+
+  /* Three walls (stat slide) */
+  .walls {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    margin-top: var(--space-6);
+  }
+  .wall {
+    padding: 26px 26px 28px;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: var(--paper-2);
+    position: relative;
+  }
+  .wall-num {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .1em; margin-bottom: 14px;
+  }
+  .wall-title {
+    font-size: var(--t-5); font-weight: 700; letter-spacing: -.02em;
+    margin-bottom: 10px;
+  }
+  .wall-body { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.55; margin: 0; }
+  @media (max-width: 720px) { .walls { grid-template-columns: 1fr; } }
+
+  /* Verdict layout */
+  .verdict-grid {
+    display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 880px) { .verdict-grid { grid-template-columns: 1fr; } }
+  .tree {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 22px 26px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.8;
+    color: var(--ink-soft);
+  }
+  .tree .dir { color: var(--ink); font-weight: 500; }
+  .tree .acc { color: var(--accent); }
+  .tree .verdict { color: var(--ok); }
+
+  /* Validation slide layout */
+  .validation-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 880px) { .validation-grid { grid-template-columns: 1fr; } }
+  .durable-list { display: grid; gap: 10px; }
+  .durable {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--paper-2);
+  }
+  .durable .badge {
+    display: grid; place-items: center;
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    font-family: var(--mono); font-size: 16px; font-weight: 600;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-strong);
+  }
+  .durable[data-kind="always"] .badge { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .durable[data-kind="scheduled"] .badge { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .durable[data-kind="manual"] .badge { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .durable[data-kind="blocked"] .badge { background: var(--risk-soft); color: var(--risk); border-color: transparent; }
+  .durable .name { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); }
+  .durable .desc { font-size: var(--t-2); color: var(--ink-soft); margin-top: 4px; line-height: 1.5; }
+
+  /* Risk classes table */
+  .risk-table {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .risk-row {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 14px; align-items: center;
+    padding: 14px 18px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--t-2);
+  }
+  .risk-row:first-child { border-top: 0; }
+  .risk-sigil {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--accent);
+  }
+  .risk-sigil svg { width: 18px; height: 18px; }
+  .risk-name { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+  .risk-pat { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+
+  /* Slide 1 (cover) */
+  .cover { padding-top: 96px; padding-bottom: 96px; }
+  .cover-meta {
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: var(--space-5);
+  }
+  .cover-foot {
+    margin-top: var(--space-7);
+    display: grid; gap: var(--space-4);
+  }
+  .cover-glow {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(30,91,255,.08), transparent 40%),
+      radial-gradient(circle at 92% 92%, rgba(14,124,58,.05), transparent 38%);
+  }
+
+  /* Self-evolution slide */
+  .evo-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 880px) { .evo-grid { grid-template-columns: 1fr; } }
+  .evo-card {
+    padding: 18px 20px;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--paper-2);
+    box-shadow: var(--shadow-soft);
+  }
+  .evo-card h4 { font-size: var(--t-4); margin-bottom: 8px; letter-spacing: -.02em; }
+  .evo-card .code-anchor { padding: 14px 16px; font-size: 12px; line-height: 1.55; }
+  .evo-card .code-anchor pre { font-size: 12px; }
+  .evo-flow { display: flex; align-items: center; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .evo-step {
+    font-family: var(--mono); font-size: 11px;
+    padding: 6px 10px; border-radius: 6px;
+    background: rgba(14,17,22,.04); color: var(--ink);
+  }
+  .evo-arrow { color: var(--ink-mute); font-family: var(--mono); }
+
+  /* ============================================================
+     INLINE DIAGRAM CONTAINER
+     The D2-rendered SVGs ship with explicit width/height attrs
+     (e.g. 706×866 for the sequence diagram) — they would overflow
+     the viewport without these constraints. We force aspect-preserving
+     fit-to-box so each diagram lives inside ~60% of the screen height.
+     ============================================================ */
+  .diagram-wrap {
+    margin-top: var(--space-5);
+    display: flex;
+    justify-content: center;
+  }
+  .diagram-wrap-inner {
+    max-width: 900px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .diagram-wrap svg {
+    max-width: 100% !important;
+    max-height: 60vh !important;
+    width: auto !important;
+    height: auto !important;
+    display: block;
+    margin: 0 auto;
+  }
+  /* Slide 7 (system architecture) is wide-aspect — give it more breathing room. */
+  .diagram-wrap.wide .diagram-wrap-inner { max-width: 1100px; }
+  .diagram-wrap.wide svg { max-height: 55vh !important; }
+
+  /* macOS-style window chrome — wiki / repo preview mock (slide + appendix) */
+  .mac-window {
+    max-width: 920px;
+    margin: var(--space-5) auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow-card);
+    background: var(--paper-2);
+  }
+  .mac-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #eceae4 0%, #e2e0da 100%);
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-dots {
+    display: flex;
+    gap: 6px;
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .mac-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,.12);
+  }
+  .mac-dots span:nth-child(1) { background: #ff5f57; }
+  .mac-dots span:nth-child(2) { background: #febc2e; }
+  .mac-dots span:nth-child(3) { background: #28c840; }
+  .mac-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mac-spacer {
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .mac-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px 0;
+    background: #f6f5f2;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-tab {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    padding: 6px 10px 8px;
+    border-radius: 6px 6px 0 0;
+    cursor: default;
+  }
+  .mac-tab.is-active {
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-bottom-color: #fff;
+    margin-bottom: -1px;
+  }
+  .mac-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-mute);
+    background: #fff;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-body {
+    background: #fff;
+    max-height: min(38vh, 380px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mac-body img {
+    width: 100%;
+    height: auto;
+    display: block;
+    vertical-align: top;
+  }
+
+  /* Terminal window (demo slide — copy-to-clipboard) */
+  .term-window {
+    max-width: 920px;
+    margin: var(--space-5) auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(14,17,22,.35);
+    box-shadow: var(--shadow-card);
+    background: #1a1d24;
+  }
+  .term-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #252a33;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .term-header .mac-dots { flex-shrink: 0; }
+  .term-title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(248,247,244,.65);
+    letter-spacing: 0.02em;
+  }
+  .term-copy {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(248,247,244,.22);
+    background: rgba(255,255,255,.08);
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .term-copy:hover { background: rgba(255,255,255,.14); }
+  .term-copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .term-pre {
+    margin: 0;
+    padding: 16px 18px 22px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: #eceae4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term-pre .term-prompt { color: #5eead4; user-select: none; }
+  .term-pre .term-line { display: block; }
+  .term-pre .term-kw { color: #7dd3fc; font-weight: 500; }
+
+  /* Ask block (slide 10) */
+  .ask {
+    margin-top: var(--space-7);
+    padding: 28px 32px;
+    border: 1px solid var(--ink);
+    border-radius: 20px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: var(--shadow-card);
+  }
+  .ask h3 { font-size: var(--t-5); margin-bottom: 14px; letter-spacing: -.025em; }
+  .ask ul { margin: 0; padding: 0; list-style: none; }
+  .ask li {
+    padding: 10px 0; border-top: 1px solid rgba(255,255,255,.10);
+    font-size: var(--t-3); display: flex; gap: 12px; align-items: baseline;
+  }
+  .ask li:first-child { border-top: 0; }
+  .ask li::before {
+    content: "→"; color: var(--paper); opacity: .7;
+    font-family: var(--mono); font-size: 14px;
+  }
+
+  /* Appendix toggle + drawer */
+  .appendix-toggle {
+    margin-top: var(--space-6);
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--rule);
+    background: var(--paper-2); color: var(--ink);
+    border-radius: 999px; font: inherit; font-size: 13px;
+    cursor: pointer; box-shadow: var(--shadow-soft);
+  }
+  .appendix-toggle:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .appendix {
+    display: none;
+    padding: 96px var(--rail-tight) 96px;
+    background: var(--paper-2);
+    border-top: 1px solid var(--rule);
+  }
+  .appendix.open { display: block; }
+  .appendix-inner {
+    max-width: var(--max); margin: 0 auto;
+    padding-left: var(--rail); padding-right: var(--rail);
+  }
+  @media (max-width: 1080px) {
+    .appendix-inner { padding-left: var(--rail-tight); padding-right: var(--rail-tight); }
+  }
+  .appendix h2 { font-size: var(--t-7); letter-spacing: -.03em; margin-bottom: var(--space-3); }
+  .appendix h3 { font-size: var(--t-5); margin: var(--space-7) 0 var(--space-4); letter-spacing: -.02em; }
+  .appendix .code-anchor { margin-bottom: var(--space-5); }
+  .reading-list { display: grid; gap: 10px; margin-top: var(--space-4); }
+  .reading-item {
+    display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto;
+    gap: 18px; padding: 14px 18px;
+    border: 1px solid var(--rule); border-radius: 12px;
+    background: var(--paper); align-items: center;
+  }
+  @media (max-width: 720px) {
+    .reading-item { grid-template-columns: 1fr; }
+  }
+  .reading-item .who { font-weight: 700; letter-spacing: -.02em; }
+  .reading-item .takeaway { font-size: var(--t-2); color: var(--ink-soft); }
+
+  /* Honesty footer chip */
+  .honesty {
+    margin-top: var(--space-5);
+    padding: 12px 18px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 10px;
+    font-size: var(--t-2);
+    border: 1px solid rgba(180,90,0,.18);
+  }
+  .honesty strong { color: var(--warn); }
+
+  /* Fade-in utility — entrance animation runs once when slide first becomes visible.
+     Default state is visible so print, no-JS, and a11y all render correctly. */
+  .fade { opacity: 1; transform: none; }
+  .fade.appearing { animation: ae-appear .7s ease-out both; }
+  @keyframes ae-appear {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fade.appearing { animation: none; } }
+
+  /* ============================================================
+     PRINT — clean PDF handout, one slide per page
+     ============================================================ */
+  @media print {
+    html { scroll-snap-type: none; scroll-behavior: auto; }
+    body { background: #fff; font-size: 11pt; }
+    .topbar, .nav, .appendix-toggle, .cover-glow { display: none !important; }
+    .slide {
+      min-height: auto;
+      page-break-after: always; break-after: page;
+      padding: 0.5in 0.6in;
+      display: block;
+    }
+    .slide-inner { padding: 0; max-width: none; }
+    .fade, .fade.appearing { opacity: 1; transform: none; animation: none; }
+    .appendix { display: block !important; padding: 0; }
+    .appendix-inner { padding: 0; max-width: none; }
+    .display-1 { font-size: 36pt; }
+    .cover .display-1 { font-size: 26pt; line-height: 1.08; max-width: 100%; }
+    .display-2 { font-size: 28pt; }
+    .display-3 { font-size: 20pt; }
+    .lead { font-size: 12pt; }
+    .code-anchor { background: #F4F4F0; color: #0E1116; box-shadow: none; }
+    .code-anchor .tok-key { color: #1E5BFF; }
+    .code-anchor .tok-str { color: #0E7C3A; }
+    .code-anchor .tok-num { color: #B45A00; }
+    .code-anchor .tok-cmt { color: #888; }
+    .code-anchor .code-header { background: #E9E9E5; color: #4A5161; border-bottom-color: var(--rule); }
+    .ask { background: #1A1D24; color: #fff; }
+    .mac-body { max-height: 4.2in; overflow: hidden; }
+    .mac-body img { max-height: 4.2in; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; object-position: top center; }
+  }
+
+  /* ── dark mode ─────────────────────────────────────────────── */
+  html[data-theme="dark"] {
+    --ink:         #F8FAFC;
+    --ink-soft:    #94A3B8;
+    --ink-mute:    #64748B;
+    --paper:       #0F172A;
+    --paper-2:     #1E2937;
+    --rule:        rgba(248,250,252,.08);
+    --rule-strong: rgba(248,250,252,.18);
+    --accent:      #3B82F6;
+    --accent-soft: rgba(59,130,246,.15);
+    --ok:          #10B981;
+    --ok-soft:     rgba(16,185,129,.15);
+    --warn:        #F59E0B;
+    --warn-soft:   rgba(245,158,11,.15);
+    --risk:        #EF4444;
+    --risk-soft:   rgba(239,68,68,.15);
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.20);
+    --shadow-card: 0 1px 2px rgba(0,0,0,.30), 0 12px 32px rgba(0,0,0,.30);
+  }
+  html[data-theme="dark"] .topbar  { background: rgba(15,23,42,.90); }
+  html[data-theme="dark"] .nav     { background: rgba(30,41,59,.95); border-color: rgba(248,250,252,.10); }
+  html[data-theme="dark"] .nav button.primary        { background: #3B82F6; color: #fff; }
+  html[data-theme="dark"] .nav button.primary:hover  { background: #2563EB; }
+  html[data-theme="dark"] .code-anchor               { background: #070d1a; color: #E2E8F0; }
+  html[data-theme="dark"] .code-anchor.light         { background: var(--paper-2); color: var(--ink); }
+  html[data-theme="dark"] .cover-glow {
+    background:
+      radial-gradient(circle at 12% 8%, rgba(59,130,246,.18), transparent 40%),
+      radial-gradient(circle at 92% 92%, rgba(16,185,129,.10), transparent 38%);
+  }
+  html[data-theme="dark"] .appendix-toggle:hover {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .dark-toggle {
+    display: grid; place-items: center;
+    width: 30px; height: 30px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-2);
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--ink-mute);
+    transition: color .15s, background .15s, border-color .15s;
+    flex-shrink: 0;
+  }
+  .dark-toggle:hover { color: var(--ink); }
+  .dark-toggle .icon-sun  { display: none; }
+  .dark-toggle .icon-moon { display: block; }
+  html[data-theme="dark"] .dark-toggle .icon-sun  { display: block; }
+  html[data-theme="dark"] .dark-toggle .icon-moon { display: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     TOP BAR
+================================================================ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">T</span>
+      <span>
+        <span style="display:block">augury-iot-technology-docs</span>
+        <span class="brand-meta">5 slides · measured retrieval</span>
+      </span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <button class="dark-toggle" id="darkToggle" aria-label="Toggle dark mode">
+      <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 1.78a1 1 0 011.415 1.415l-.707.707a1 1 0 11-1.415-1.415l.707-.707zM18 9a1 1 0 110 2h-1a1 1 0 110-2h1zM4.93 4.93a1 1 0 010 1.414l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zm11.314 8.486a1 1 0 010 1.414l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zM10 14a4 4 0 100-8 4 4 0 000 8zm0 2a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-6-3a1 1 0 110 2H3a1 1 0 110-2h1z"/></svg>
+      <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor" width="15" height="15"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ================================================================
+     SLIDE 1 — TITLE
+================================================================ -->
+<section class="slide cover" id="s1">
+  <div class="cover-glow"></div>
+  <div class="slide-inner fade">
+    <div class="cover-meta">
+      <span class="chip"><span class="chip-dot"></span>GenAI Guild · 5 min</span>
+      <span class="chip accent">augury-iot-technology-docs</span>
+    </div>
+    <h1 class="display-1">The docs search was the slowest way to answer the question.</h1>
+    <p class="lead" style="margin-top:var(--space-4); font-size:var(--t-4); letter-spacing:-.02em;">
+      51 vendor doc sets. A semantic index. And for a month, <strong>every filtered query returned nothing</strong> — silently.
+      I instrumented it against <strong>real recorded usage</strong>, and the numbers said something I did not expect.
+    </p>
+    <p class="lead">
+      This is not a "we built a RAG" talk. It is what <strong>20 replayed production queries</strong> revealed:
+      one unfinished migration, a 2021 model as the real bottleneck, and <strong>one hypothesis of mine that measurement killed</strong>.
+    </p>
+    <p class="micro" style="margin-top:var(--space-6);">
+      <span class="mono">Nathan Gurfinkel</span> · Sense &amp; Connect · every number here is measured, none estimated
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 2 — THREE WAYS TO ANSWER, TIMED
+================================================================ -->
+<section class="slide tall" id="s2">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Where an agent gets a vendor fact</div>
+    <h2 class="display-2">Three paths. I had never timed them.</h2>
+    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
+      When Claude needs to know what <span class="mono">SYSTEMD_SERVICE</span> does, or whether a Digi radio can run AP and STA
+      cross-band, it has three options. Latencies below are <strong>measured from my own transcripts</strong> — 377 sessions, not a benchmark.
+    </p>
+
+    <div class="risk-table" style="margin-top:var(--space-5);">
+      <div class="risk-row">
+        <div class="risk-sigil">1</div>
+        <div>
+          <p class="risk-name">Model's own knowledge</p>
+          <p class="risk-pat">~0 s. No citation, no version. Confidently wrong about a 2024 BSP is indistinguishable from right.</p>
+        </div>
+        <div class="mono" style="font-weight:600;">instant</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-sigil">2</div>
+        <div>
+          <p class="risk-name">WebFetch / WebSearch</p>
+          <p class="risk-pat">Current and citable, but it is the public internet, not the version we ship. n=140 / n=41.</p>
+        </div>
+        <div class="mono" style="font-weight:600;">4.25 s / 7.46 s</div>
+      </div>
+      <div class="risk-row" style="background:var(--risk-soft);">
+        <div class="risk-sigil" style="color:var(--risk);">3</div>
+        <div>
+          <p class="risk-name">technology-docs (pinned, versioned, ours)</p>
+          <p class="risk-pat">The right answer architecturally — and it was <strong>the slowest option on the table</strong>. n=26.</p>
+        </div>
+        <div class="mono" style="font-weight:600; color:var(--risk);">11.54 s</div>
+      </div>
+    </div>
+
+    <div class="honesty">
+      <strong>That is the whole adoption story.</strong> The local, versioned, citable index was <strong>2.7× slower than fetching a web page</strong>,
+      so the model reasonably preferred the web. Usage went 12 → 11 → 3 calls a month. Nobody filed a bug; it just quietly lost.
+    </div>
+
+    <p class="micro" style="margin-top:var(--space-5);">
+      Cause: the embedding model and a 169 MB index loaded <strong>inside the first query</strong>. Warm at startup instead → <strong>0.47 s</strong>, now ~9× faster than WebFetch.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 3 — THE SILENT FAILURE
+================================================================ -->
+<section class="slide tall" id="s3">
+  <div class="slide-inner fade">
+    <div class="eyebrow">What instrumenting it found</div>
+    <h2 class="display-2">Seven of seven filtered queries returned nothing.</h2>
+    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
+      I replayed the 20 <span class="mono">search_docs</span> calls Claude actually made between July and September.
+      Every query that narrowed to one source came back empty — and had for a month.
+    </p>
+
+    <div class="term-window" style="margin-top:var(--space-5);">
+      <div class="term-header">
+        <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="term-title">the failure, and why nobody saw it</span>
+      </div>
+      <pre class="term-pre">search_docs("fastboot getvar serialno", source="digi")
+→ <span style="color:#B42318">No results found.</span>          # indistinguishable from a genuine miss
+
+registry resolves:  version = "dey-5.0"
+index metadata:     version = "DEY 5.0 / ConnectCore MP25"
+                              ^ never rebuilt after raw/ moved to versioned paths
+
+check_registry index → <span style="color:#B42318">FAIL: 41 of 51 sources adrift</span></pre>
+    </div>
+
+    <div class="compare" style="margin-top:var(--space-5); grid-template-columns:1fr 1fr;">
+      <div class="compare-col" style="padding:18px 20px;">
+        <div class="wall-num">Before</div>
+        <p class="body" style="margin-top:8px;">
+          <strong>7 / 20</strong> queries zero-result<br>
+          <strong>7 / 7</strong> filtered queries dead<br>
+          <strong>26.75%</strong> of chunks partly unembeddable<br>
+          largest chunk <strong>97,742 chars</strong><br>
+          index release: <span class="mono">unknown</span>
+        </p>
+      </div>
+      <div class="compare-col" style="padding:18px 20px; background:var(--ok-soft);">
+        <div class="wall-num">After</div>
+        <p class="body" style="margin-top:8px;">
+          <strong>0</strong> zero-result<br>
+          <strong>0 / 7</strong> filtered queries dead<br>
+          <strong>51 / 51</strong> sources reachable<br>
+          ceiling enforced, verified on 3,001 chunks<br>
+          smoke <strong>12 / 12</strong> hit@5
+        </p>
+      </div>
+    </div>
+
+    <p class="micro" style="margin-top:var(--space-5);">
+      The migration was finished everywhere except the index: paths moved, search became version-aware, smoke fixtures updated — <strong>the store was never rebuilt</strong>. A CI gate now fails on exactly this.
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 4 — WHAT ACTUALLY MOVED QUALITY
+================================================================ -->
+<section class="slide tall" id="s4">
+  <div class="slide-inner fade">
+    <div class="eyebrow">The real bottleneck was the model</div>
+    <h2 class="display-2">A 2021 encoder was shaping the whole corpus.</h2>
+    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
+      <span class="mono">all-mpnet-base-v2</span> truncates at <strong>384 word-pieces</strong>. Our chunks reach ~1,011.
+      So a quarter of the index was indexed, returned in full, and <strong>invisible to search past its first 38%</strong>.
+    </p>
+
+    <div class="role-grid" style="margin-top:var(--space-5);">
+      <div class="role-card">
+        <div class="role-mono">⇥</div>
+        <div>
+          <p class="role-name">Long-context model</p>
+          <p class="role-desc"><span class="mono">nomic-embed-text-v1.5</span> — 8192 tokens, mean pooling, Apache 2.0. Ceiling gone rather than worked around. EmbeddingGemma is license-gated; jina-v3 is non-commercial.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">◫</div>
+        <div>
+          <p class="role-name">Late chunking</p>
+          <p class="role-desc">Embed the document, <em>then</em> pool per chunk. A chunk saying "this bit must be zero" now carries which register its page discussed. Needs mean pooling — which is why Qwen3, despite 32K context, cannot do it.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">⊕</div>
+        <div>
+          <p class="role-name">Hybrid + rerank</p>
+          <p class="role-desc">BM25 beside the dense arm, fused by reciprocal rank, then a cross-encoder. A real search for AD7768 returned five <strong>ADS8866</strong> chunks — an embedding cannot tell part numbers apart. Lexical can.</p>
+        </div>
+      </div>
+      <div class="role-card">
+        <div class="role-mono">▦</div>
+        <div>
+          <p class="role-name">Visual retrieval, MaxSim</p>
+          <p class="role-desc">487 datasheet pages embedded as <strong>images</strong>, no OCR. A register map is a table; flattening it to text is where the meaning went. Returns the page <em>and</em> its converted text, so answers still quote.</p>
+        </div>
+      </div>
+      <div class="role-card" style="border-color:var(--accent); background:var(--accent-soft);">
+        <div class="role-mono">⇲</div>
+        <div>
+          <p class="role-name">Matryoshka — why it matters here</p>
+          <p class="role-desc">nomic is trained so the <strong>leading dimensions carry the signal</strong>. This index ships as a GitHub Release that every laptop downloads and holds in RAM. Cutting 768→256 dims takes the FAISS file to a third and the search cost with it — <strong>by slicing vectors, not re-embedding them</strong>. One env var, no rebuild.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 5 — WHAT I GOT WRONG
+================================================================ -->
+<section class="slide tall" id="s5">
+  <div class="slide-inner fade">
+    <div class="eyebrow">The slide I would rather not have</div>
+    <h2 class="display-2">Measurement killed my best idea.</h2>
+    <p class="lead" style="margin-top:var(--space-5); max-width:64ch;">
+      26.75% of chunks were being truncated by the encoder. Obvious fix: make chunks smaller. I measured the truncation,
+      argued from it, shipped a 300-token cap, and rebuilt the index.
+    </p>
+
+    <div class="term-window" style="margin-top:var(--space-5);">
+      <div class="term-header">
+        <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="term-title">the regression that caught it</span>
+      </div>
+      <pre class="term-pre">chunk cap 900 → 300      truncated chunks: 26.75% → 0.15%   <span style="color:#0E7C3A">✓ as predicted</span>
+
+smoke hit@5              12/12 → <span style="color:#B42318">10/12</span>
+"OpenSSL certificate authority"  → <span style="color:#B42318">ca-pl.md</span>   # a Polish page, for an English query
+"SWUpdate OTA process"           → swupdate's own doc pushed out of top-5</pre>
+    </div>
+
+    <div class="honesty">
+      <strong>Smaller chunks fit the encoder and lost the context that disambiguated them.</strong>
+      The metric improved and retrieval got worse. Reverted, with the finding recorded in the code — it is the argument for the long-context model, not for smaller chunks.
+    </div>
+
+    <div class="eyebrow" style="margin-top:var(--space-7);">What I would take from this</div>
+    <p class="body" style="max-width:64ch;">
+      The deliverable was not the index. It was <strong>replaying 20 real recorded queries</strong> — which found a month-old silent
+      failure, priced three retrieval paths against each other, and then told me I was wrong within an hour of my being confident.
+      A proxy metric moving is not evidence. <strong>Anyone doing retrieval at Augury: build the replay first.</strong>
+    </p>
+    <p class="micro" style="margin-top:var(--space-6);">
+      <span class="mono">/tech-docs</span> · <span class="mono">scripts/embeddings/regression.py --compare before.json after.json</span> · 271 tests
+    </p>
+  </div>
+</section>
+
+
+<!-- ================================================================
+     APPENDIX (collapsible)
+================================================================ -->
+<aside class="appendix" id="appendix">
+  <div class="appendix-inner">
+    <div class="eyebrow">Appendix · code reference</div>
+    <h2>Where every number came from.</h2>
+    <p class="body" style="max-width:64ch;">
+      Open <span class="mono">~/Repos/augury-iot-technology-docs</span> beside this deck. Every figure on the slides is
+      reproducible from the commands below — none is an estimate.
+    </p>
+
+    <h3>The silent failure, in two files</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># docs_mcp/server.py — passing source= implied a version filter</span>
+version = resolved.id
+
+<span class="tok-cmt"># docs_mcp/retriever.py — which then dropped every chunk</span>
+<span class="tok-kw">if</span> version <span class="tok-kw">and</span> meta.get(<span class="tok-str">"version"</span>) != version:
+    <span class="tok-kw">continue</span>
+
+<span class="tok-cmt"># index metadata said   "DEY 5.0 / ConnectCore MP25"</span>
+<span class="tok-cmt"># registry resolved     "dey-5.0"</span>
+<span class="tok-cmt"># → 41 of 51 sources unreachable, reported as "No results found."</span></pre>
+    </div>
+
+    <h3>The replay harness — the actual deliverable</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># The 20 queries are real: every search_docs call Claude made,</span>
+<span class="tok-cmt"># 2026-07-11..2026-09-03, extracted from ~/.claude/projects transcripts.</span>
+uv run python scripts/embeddings/regression.py \
+    --index ~/.agents/knowledge/augury-iot-technology-docs-faiss \
+    --out dist/regression-after.json
+
+uv run python scripts/embeddings/regression.py \
+    --compare dist/regression-before.json dist/regression-after.json
+
+<span class="tok-cmt"># before: 7 zero-result (7/7 filtered) · first query 9.7s</span>
+<span class="tok-cmt"># after:  0 zero-result           · first query 0.81s · warm median 0.47s</span></pre>
+    </div>
+
+    <h3>Late chunking — pool per chunk, not per encode</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># scripts/embeddings/late_chunk.py</span>
+<span class="tok-cmt"># One transformer pass over a window of the document, then mean-pool</span>
+<span class="tok-cmt"># the tokens belonging to each chunk — by character offset.</span>
+hidden = model(**encoded).last_hidden_state[<span class="tok-num">0</span>]
+selected = [pos <span class="tok-kw">for</span> pos, (a, b) <span class="tok-kw">in</span> enumerate(offsets)
+            <span class="tok-kw">if</span> b &gt; a <span class="tok-kw">and</span> a &lt; span.end <span class="tok-kw">and</span> b &gt; span.start]
+pooled = hidden[selected].mean(dim=<span class="tok-num">0</span>)
+
+<span class="tok-cmt"># Invariants under test: a chunk is never split across windows,</span>
+<span class="tok-cmt"># a window never straddles two documents, spans slice back to</span>
+<span class="tok-cmt"># their own text, and special tokens (0,0) never join a mean.</span></pre>
+    </div>
+
+    <h3>MaxSim — and the padding trap</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># docs_mcp/visual.py</span>
+similarity = np.einsum(<span class="tok-str">"qd,npd-&gt;nqp"</span>, query, pages)
+valid = patch_index &lt; lengths[:, <span class="tok-kw">None</span>]
+similarity = np.where(valid[:, <span class="tok-kw">None</span>, :], similarity, -np.inf)
+scores = similarity.max(axis=<span class="tok-num">2</span>).sum(axis=<span class="tok-num">1</span>)
+
+<span class="tok-cmt"># -inf, not 0: a zeroed pad still scores 0, which beats every</span>
+<span class="tok-cmt"># genuinely negative match and makes short pages win at random.</span></pre>
+    </div>
+
+    <h3>Matryoshka — slice, do not re-embed</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># docs_mcp/embeddings.py</span>
+MATRYOSHKA_DIMS = (<span class="tok-num">768</span>, <span class="tok-num">512</span>, <span class="tok-num">256</span>, <span class="tok-num">128</span>)
+
+cut = array[..., :dim]
+<span class="tok-kw">return</span> cut / np.maximum(np.linalg.norm(cut, axis=-<span class="tok-num">1</span>, keepdims=<span class="tok-kw">True</span>), <span class="tok-num">1e-12</span>)
+
+<span class="tok-cmt"># Renormalising is part of the operation, not an optimisation:</span>
+<span class="tok-cmt"># a truncated vector is no longer unit length and cosine assumes it is.</span>
+<span class="tok-cmt"># EMBEDDING_DIM is read by the builder AND the query path, or nothing matches.</span></pre>
+    </div>
+
+    <h3>The gate that would have caught it on day one</h3>
+    <div class="code-anchor light">
+<pre><span class="tok-cmt"># scripts/check_registry.py — runs in CI against the index just built</span>
+DOCS_MCP_STORE=dist/docs-embeddings python scripts/check_registry.py index
+
+<span class="tok-cmt"># before the rebuild: FAIL index (41)</span>
+<span class="tok-cmt">#   digi: registry has active 'dey-5.0', index holds DEY 5.0 / ConnectCore MP25</span>
+<span class="tok-cmt"># after:                     PASS index</span></pre>
+    </div>
+
+    <h3>Reading list — sources behind the claims</h3>
+    <div class="reading-list">
+      <a class="reading-item" href="https://arxiv.org/abs/2409.04701" target="_blank" rel="noopener">
+        <div class="who">Günther et al.<br><span class="micro">Late Chunking (2409.04701)</span></div>
+        <div class="takeaway">Embed the document, then pool per chunk. Requires a mean-pooling long-context model — which is what ruled out Qwen3-Embedding here.</div>
+        <span class="chip">↗</span>
+      </a>
+      <a class="reading-item" href="https://arxiv.org/abs/2407.01449" target="_blank" rel="noopener">
+        <div class="who">Faysse et al.<br><span class="micro">ColPali (2407.01449)</span></div>
+        <div class="takeaway">Page images plus MaxSim late interaction beat OCR pipelines on document retrieval. ~80% of enterprise PDFs carry layout that flattening destroys.</div>
+        <span class="chip">↗</span>
+      </a>
+      <a class="reading-item" href="https://huggingface.co/nomic-ai/nomic-embed-text-v1.5" target="_blank" rel="noopener">
+        <div class="who">Nomic AI<br><span class="micro">nomic-embed-text-v1.5</span></div>
+        <div class="takeaway">8192 tokens, mean pooling, Matryoshka, Apache 2.0. The license is why it beat EmbeddingGemma (gated) and jina-v3 (CC-BY-NC) for us.</div>
+        <span class="chip">↗</span>
+      </a>
+      <a class="reading-item" href="https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing" target="_blank" rel="noopener">
+        <div class="who">Google Cloud<br><span class="micro">Open Knowledge Format v0.1</span></div>
+        <div class="takeaway">Markdown plus YAML frontmatter as a portable knowledge bundle. Not retrieval — but this repo is already ~90% of one, which matters for the Context Engine.</div>
+        <span class="chip">↗</span>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<!-- ================================================================
+     BOTTOM NAV
+================================================================ -->
+<nav class="nav" aria-label="Slide navigation">
+  <button onclick="prevSlide()" aria-label="Previous slide">← Prev</button>
+  <span class="counter" id="counter">01 / 08</span>
+  <button class="primary" onclick="nextSlide()" aria-label="Next slide">Next →</button>
+</nav>
+
+<script>
+  const slides = [...document.querySelectorAll('section.slide')];
+  const dotsHost = document.getElementById('dots');
+  slides.forEach(() => {
+    const d = document.createElement('span');
+    d.className = 'dot';
+    dotsHost.appendChild(d);
+  });
+
+  function currentIndex() {
+    let best = 0, dist = Infinity;
+    slides.forEach((s, i) => {
+      const x = Math.abs(s.getBoundingClientRect().top);
+      if (x < dist) { dist = x; best = i; }
+    });
+    return best;
+  }
+  function go(i) {
+    slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({behavior:'smooth'});
+  }
+
+  // Required by presentations-deck-validate: drive slides from Playwright.
+  window.__gotoSlide = go;
+  function nextSlide() { go(currentIndex() + 1); }
+  function prevSlide() { go(currentIndex() - 1); }
+
+  function update() {
+    const i = currentIndex();
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('counter').textContent = pad(i + 1) + ' / ' + pad(slides.length);
+    [...dotsHost.children].forEach((d, idx) => d.classList.toggle('active', idx === i));
+  }
+
+  // One-shot entrance animation per slide via IntersectionObserver.
+  if ('IntersectionObserver' in window) {
+    const seen = new WeakSet();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting && !seen.has(e.target)) {
+          seen.add(e.target);
+          e.target.classList.add('appearing');
+        }
+      });
+    }, { threshold: 0.18 });
+    document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+  }
+
+  addEventListener('scroll', update, {passive: true});
+  addEventListener('resize', update);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault(); nextSlide();
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault(); prevSlide();
+    }
+  });
+
+  // Appendix toggle
+  const toggle = document.getElementById('appendixToggle');
+  const appendix = document.getElementById('appendix');
+  toggle.addEventListener('click', () => {
+    const open = appendix.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('span').textContent = open ? 'Close appendix' : 'Open code-deep appendix';
+    if (open) {
+      setTimeout(() => appendix.scrollIntoView({behavior: 'smooth'}), 50);
+    }
+  });
+
+  // Demo slide: copy one-liner to clipboard
+  const demoLoopCopyBtn = document.getElementById('demoLoopCopyBtn');
+  if (demoLoopCopyBtn) {
+    const defaultLabel = demoLoopCopyBtn.textContent.trim();
+    demoLoopCopyBtn.addEventListener('click', async () => {
+      const text = demoLoopCopyBtn.getAttribute('data-copy');
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        demoLoopCopyBtn.textContent = 'Copied';
+      } catch {
+        demoLoopCopyBtn.textContent = 'Copy failed';
+      }
+      setTimeout(() => { demoLoopCopyBtn.textContent = defaultLabel; }, 2000);
+    });
+  }
+
+  // Glean export-as-PDF integration if present
+  if (window.GleanBridge) {
+    window.GleanBridge.postMessage({
+      actionId: 'export-pdf',
+      type: 'glean-add-menu',
+      metadata: {label: 'Export as PDF', icon: 'export'}
+    });
+    window.GleanBridge.onMessage('action', (data) => {
+      if (data.actionId === 'export-pdf') window.print();
+    });
+  }
+
+  update();
+
+(function() {
+  const html = document.documentElement;
+  const saved = localStorage.getItem('deck-theme');
+  if (saved) html.setAttribute('data-theme', saved);
+  document.getElementById('darkToggle').addEventListener('click', () => {
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('deck-theme', next);
+  });
+})();
+</script>
+</body>
+</html>
