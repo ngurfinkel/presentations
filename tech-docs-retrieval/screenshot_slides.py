@@ -44,8 +44,13 @@ def main() -> None:
                         const tb = topbar.getBoundingClientRect().bottom;
                         if (t < tb - 2) bad.push({side: 'top', el: 'first content', px: Math.round(t), topbar: Math.round(tb)});
                     }
+                    const nav = document.querySelector('nav.nav');
+                    const navTop = nav ? nav.getBoundingClientRect().top : 1080;
                     slide.querySelectorAll('*').forEach(el => {
+                        if (el.classList && (el.classList.contains('cover-glow') || el.classList.contains('slide-inner'))) return;
                         const r = el.getBoundingClientRect();
+                        if (r.height > 0 && r.bottom > navTop + 2 && r.bottom <= 1082 && r.top < navTop)
+                            bad.push({side: 'under-nav', el: el.tagName.toLowerCase() + '.' + (el.className || '').toString().split(' ')[0], px: Math.round(r.bottom), nav: Math.round(navTop)});
                         const tag = el.tagName.toLowerCase();
                         const cls = typeof el.className === 'string'
                             ? el.className.trim().split(' ')[0] : '';
