@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>An IoT Engineering Harness for the Agentic Era</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<title>Hardware In the Loop Agentic Firmware Development Bench</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -116,6 +118,7 @@
   }
   h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -.025em; }
   .display-1 { font-size: var(--t-9); line-height: .98; letter-spacing: -.045em; max-width: 18ch; font-weight: 800; }
+  .cover .display-1 { max-width: 22em; line-height: 1.05; }
   .display-2 { font-size: var(--t-8); line-height: 1.04; letter-spacing: -.04em; max-width: 22ch; font-weight: 700; }
   .display-3 { font-size: var(--t-7); line-height: 1.1; letter-spacing: -.03em; max-width: 28ch; font-weight: 700; }
   .lead {
@@ -312,7 +315,17 @@
     .ribbon-cell:nth-child(4) { border-right: 0; }
     .ribbon-cell:nth-child(7), .ribbon-cell:nth-child(11) { border-right: 1px solid var(--rule); }
   }
-
+  /* Six-step summary ribbon (loop slide) */
+  .ribbon.ribbon--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ribbon.ribbon--6 .ribbon-name { font-size: 10px; line-height: 1.2; }
+  @media (max-width: 1100px) {
+    .ribbon.ribbon--6 { grid-template-columns: repeat(3, 1fr); }
+    .ribbon.ribbon--6 .ribbon-cell:nth-child(3n) { border-right: 0; }
+  }
+  @media (max-width: 640px) {
+    .ribbon.ribbon--6 { grid-template-columns: repeat(2, 1fr); }
+    .ribbon.ribbon--6 .ribbon-cell:nth-child(2n) { border-right: 0; }
+  }
   /* Role grid */
   .role-grid {
     display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
@@ -422,40 +435,6 @@
     font-size: var(--t-2); color: var(--ink-soft);
   }
   .compare-col li:first-child { border-top: 0; }
-
-  /* Concept-map (slide 3) */
-  .concept-grid {
-    display: grid; grid-template-columns: 1fr; gap: 10px;
-    margin-top: var(--space-6);
-  }
-  .concept-row {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.9fr) minmax(180px, 0.6fr) 1.6fr;
-    gap: 22px;
-    padding: 14px 22px;
-    border: 1px solid var(--rule);
-    border-radius: 12px;
-    background: var(--paper-2);
-    align-items: start;
-  }
-  .concept-row .who {
-    font-family: var(--display); font-size: var(--t-4);
-    font-weight: 700; letter-spacing: -.02em;
-  }
-  .concept-row .who .who-meta {
-    display: block; font-family: var(--mono); font-size: 10px;
-    color: var(--ink-mute); font-weight: 400; letter-spacing: .08em;
-    text-transform: uppercase; margin-top: 4px;
-  }
-  .concept-row .idea { font-size: var(--t-2); color: var(--ink-soft); line-height: 1.5; }
-  .concept-row .where {
-    font-family: var(--mono); font-size: 11px; color: var(--ink);
-    background: rgba(14,17,22,.04); padding: 8px 12px;
-    border-radius: 8px; align-self: start;
-  }
-  @media (max-width: 880px) {
-    .concept-row { grid-template-columns: 1fr; }
-  }
 
   /* Three walls (stat slide) */
   .walls {
@@ -627,6 +606,167 @@
   .diagram-wrap.wide .diagram-wrap-inner { max-width: 1100px; }
   .diagram-wrap.wide svg { max-height: 55vh !important; }
 
+  /* macOS-style window chrome — wiki / repo preview mock (slide + appendix) */
+  .mac-window {
+    max-width: 920px;
+    margin: var(--space-5) auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow-card);
+    background: var(--paper-2);
+  }
+  .mac-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, #eceae4 0%, #e2e0da 100%);
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-dots {
+    display: flex;
+    gap: 6px;
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .mac-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.5px rgba(0,0,0,.12);
+  }
+  .mac-dots span:nth-child(1) { background: #ff5f57; }
+  .mac-dots span:nth-child(2) { background: #febc2e; }
+  .mac-dots span:nth-child(3) { background: #28c840; }
+  .mac-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mac-spacer {
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .mac-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px 0;
+    background: #f6f5f2;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-tab {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    padding: 6px 10px 8px;
+    border-radius: 6px 6px 0 0;
+    cursor: default;
+  }
+  .mac-tab.is-active {
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-bottom-color: #fff;
+    margin-bottom: -1px;
+  }
+  .mac-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-mute);
+    background: #fff;
+    border-bottom: 1px solid var(--rule);
+  }
+  .mac-body {
+    background: #fff;
+    max-height: min(38vh, 380px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mac-body img {
+    width: 100%;
+    height: auto;
+    display: block;
+    vertical-align: top;
+  }
+
+  /* Terminal window (demo slide — copy-to-clipboard) */
+  .term-window {
+    max-width: 920px;
+    margin: var(--space-5) auto 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(14,17,22,.35);
+    box-shadow: var(--shadow-card);
+    background: #1a1d24;
+  }
+  .term-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: #252a33;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .term-header .mac-dots { flex-shrink: 0; }
+  .term-title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(248,247,244,.65);
+    letter-spacing: 0.02em;
+  }
+  .term-copy {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(248,247,244,.22);
+    background: rgba(255,255,255,.08);
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .term-copy:hover { background: rgba(255,255,255,.14); }
+  .term-copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .term-pre {
+    margin: 0;
+    padding: 16px 18px 22px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: #eceae4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .term-pre .term-prompt { color: #5eead4; user-select: none; }
+  .term-pre .term-line { display: block; }
+  .term-pre .term-kw { color: #7dd3fc; font-weight: 500; }
+
   /* Ask block (slide 10) */
   .ask {
     margin-top: var(--space-7);
@@ -730,6 +870,7 @@
     .appendix { display: block !important; padding: 0; }
     .appendix-inner { padding: 0; max-width: none; }
     .display-1 { font-size: 36pt; }
+    .cover .display-1 { font-size: 26pt; line-height: 1.08; max-width: 100%; }
     .display-2 { font-size: 28pt; }
     .display-3 { font-size: 20pt; }
     .lead { font-size: 12pt; }
@@ -740,6 +881,8 @@
     .code-anchor .tok-cmt { color: #888; }
     .code-anchor .code-header { background: #E9E9E5; color: #4A5161; border-bottom-color: var(--rule); }
     .ask { background: #1A1D24; color: #fff; }
+    .mac-body { max-height: 4.2in; overflow: hidden; }
+    .mac-body img { max-height: 4.2in; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; object-position: top center; }
   }
 </style>
 </head>
@@ -754,7 +897,7 @@
       <span class="brand-mark">R</span>
       <span>
         <span style="display:block">iot-ralph-loop</span>
-        <span class="brand-meta">GenAI Guild · 2026-05</span>
+        <span class="brand-meta">8 slides · hardware-in-the-loop</span>
       </span>
     </div>
     <div class="dots" id="dots"></div>
@@ -762,344 +905,111 @@
 </header>
 
 <!-- ================================================================
-     SLIDE 1 — COVER
+     SLIDE 1 — TITLE
 ================================================================ -->
 <section class="slide cover" id="s1">
   <div class="cover-glow"></div>
   <div class="slide-inner fade">
     <div class="cover-meta">
-      <span class="chip"><span class="chip-dot"></span>15-minute talk · GenAI Guild</span>
-      <span class="chip">Hardware-IoT realization of <em style="font-style:normal;font-weight:600;color:var(--ink);">Agentic DITC</em></span>
+      <span class="chip"><span class="chip-dot"></span>Software platform for hardware teams</span>
+      <span class="chip accent">iot-ralph-loop</span>
     </div>
-    <h1 class="display-1">An IoT engineering harness for the agentic era.</h1>
+    <h1 class="display-1">Hardware In the Loop Agentic Firmware Development Bench</h1>
+    <p class="lead" style="margin-top:var(--space-4); font-size:var(--t-4); letter-spacing:-.02em;">
+      <strong>AI-assisted firmware work</strong> — build, flash, monitor, and debug on <strong>real hardware</strong>. The judge trusts <strong>artifacts on disk</strong>, not chat.
+    </p>
     <p class="lead">
-      A repo-owned, evidence-driven loop for autonomous platform bring-up.
-      Phases, roles, validation contracts and self-evolution sit in code, not in prompts —
-      so the runner (Cursor, Claude Code, Codex) can change without losing what we learned.
+      Agents ship <strong>diffs and rationale</strong> fast; without on-target runs, that stays <strong>unvalidated</strong>. The gap is <strong>HIL signal</strong> — power-up, buses, timing, RF, thermal.
+      <strong>Skepticism is rational</strong> until every claim binds to the bench.
     </p>
-    <div class="cover-foot">
-      <div class="tech-strip" aria-label="Tech stack">
-        <span class="label">Built on</span>
-        <span class="tech-chip" title="Python">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></svg>
-          Python 3.11
-        </span>
-        <span class="tech-chip" title="Anthropic">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></svg>
-          Anthropic SDK
-        </span>
-        <span class="tech-chip" title="Claude">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
-          Claude Agent SDK
-        </span>
-        <span class="tech-chip" title="Model Context Protocol">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></svg>
-          MCP
-        </span>
-        <span class="tech-chip" title="Cursor">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></svg>
-          Cursor / Claude Code
-        </span>
-        <span class="tech-chip" title="Google Gemini">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></svg>
-          Google Gemini
-        </span>
-        <span class="tech-chip" title="GitHub">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          GitHub
-        </span>
-        <span class="tech-chip" title="pytest">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6152 0v.8867h3.8399V0zm5.0215 0v.8867h3.8418V0zm4.957 0v.8867h3.8418V0zm4.9356 0v.8867h3.8418V0zM2.4473 1.8945a.935.935 0 0 0-.9356.9356c0 .517.4185.9375.9356.9375h19.1054c.5171 0 .9356-.4204.9356-.9375a.935.935 0 0 0-.9356-.9356zm.168 2.8477V24H6.455V4.7422zm5.0214 0V20.543h3.8418V4.7422zm4.957 0V15.291h3.8497V4.7422zm4.9356 0v6.4941h3.8418V4.7422z"/></svg>
-          YAML specs · pytest
-        </span>
-      </div>
-      <p class="micro" style="margin:0">
-        <span class="mono">~/Repos/iot-ralph-loop</span> · <span class="mono">ralph_core/</span> + <span class="mono">packs/augury_iot/</span>
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 2 — THE THREE WALLS
-================================================================ -->
-<section class="slide" id="s2">
-  <div class="slide-inner fade">
-    <div class="eyebrow">Why a harness, not a prompt</div>
-    <h2 class="display-2">Long-running agents hit three walls.</h2>
-    <p class="lead">
-      A coding model in a single chat works fine for an hour. For days of bring-up work across
-      multiple repos, ODE, a board on your desk and OTA risk, three failure modes show up every time.
-    </p>
-    <div class="walls">
-      <div class="wall">
-        <div class="wall-num">01 / Context</div>
-        <div class="wall-title">Finite window.</div>
-        <p class="wall-body">
-          A 1M-token window fills, and performance degrades long before the limit.
-          Multi-day work cannot live inside a single conversation.
-        </p>
-      </div>
-      <div class="wall">
-        <div class="wall-num">02 / State</div>
-        <div class="wall-title">No persistent state.</div>
-        <p class="wall-body">
-          A fresh session starts blank. Without an external state layer, every shift change
-          loses the plan, the progress, and the accumulated reasoning.
-        </p>
-      </div>
-      <div class="wall">
-        <div class="wall-num">03 / Verification</div>
-        <div class="wall-title">No self-grading.</div>
-        <p class="wall-body">
-          Models reliably skew positive when judging their own output.
-          Without an independent evaluator, agents ship at 30% complete with full confidence.
-        </p>
-      </div>
-    </div>
-    <p class="micro" style="margin-top:var(--space-7); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-      Framing from
-      <a class="chip" href="https://addyosmani.com/blog/long-running-agents/" target="_blank" rel="noopener">
-        Addy Osmani · Long-running Agents
-      </a>
-      &middot; Anthropic, Cursor, and Google have converged on the same shape: state outside the model, judge outside the worker, sessions as event logs.
+    <p class="micro" style="margin-top:var(--space-6);">
+      <span class="mono">~/Repos/iot-ralph-loop</span> · spec → gates → <strong>device evidence</strong> → verdict → wiki in <strong>EVOLVE</strong>
     </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 3 — BUILT ON SHOULDERS
+     SLIDE 2 — PROBLEM + HYPOTHESIS + WHAT THE HARNESS DOES
 ================================================================ -->
-<section class="slide" id="s3">
+<section class="slide tall" id="s2">
   <div class="slide-inner fade">
-    <div class="eyebrow">Prior art → where it lives in our code</div>
-    <h2 class="display-3">We are not inventing the loop. We are adapting it for hardware.</h2>
-    <p class="body" style="margin-top:var(--space-5);">
-      Every primitive in <span class="mono">ralph_core/</span> traces back to a published pattern. The contribution
-      is the IoT pack: HIL, OTSN contracts, fleet-safety risk classes, MCP self-evolution.
+    <div class="eyebrow">Problem</div>
+    <h2 class="display-2">HIL gap: confidence ships before the device votes.</h2>
+    <p class="lead" style="margin-top:var(--space-5);">
+      In practice, firmware engineers sink <strong>roughly 40–70%</strong> of their time in <strong>test, debug, and board bring-up</strong> — not net-new feature code.
+      Unit tests and mocks still miss <strong>real integration</strong>: regulators, flash layout, boot chains, RF/BLE, thermal, “works on my cable.”
+      An agent that never <strong>executes on-target</strong> can still <strong>sound</strong> authoritative — <strong>unvalidated code</strong> slips toward merge.
+      What teams trust: <strong>repeatable hardware evidence</strong> — serial, probes, clean flashes, behavior under load.
     </p>
-    <div class="concept-grid">
-      <div class="concept-row">
-        <div class="who">Karpathy<span class="who-meta">LLM Wiki gist</span></div>
-        <div class="idea">Persistent LLM-maintained wiki that compounds across runs instead of being re-derived.</div>
-        <div class="where">ralph_core/tools/evolution.py · WikiProposal<br>packs/augury_iot/wiki_targets.yaml</div>
+    <div class="eyebrow" style="margin-top:var(--space-7);">Hypothesis</div>
+    <p class="body" style="max-width:62ch;">
+      If every change clears <strong>explicit HIL gates</strong> and lands as <strong>disk artifacts</strong> (logs, captures, commands, verdicts), the loop earns trust like a careful reviewer: <strong>bind claims to bench Node 2</strong> (or your target) under an independent judge and bounded repair — then <strong>promote learning into the wiki</strong> in EVOLVE.
+    </p>
+    <div class="eyebrow" style="margin-top:var(--space-7);">What the harness optimizes for</div>
+    <div class="role-grid">
+      <div class="role-card">
+        <div class="role-mono">Σ</div>
+        <div>
+          <p class="role-name">Your system, fully in-repo</p>
+          <p class="role-desc">Packs, specs, risk maps, and repo-loading policy give <strong>structured context</strong> — not a one-off prompt. The loop reasons over the same tree you ship.</p>
+        </div>
       </div>
-      <div class="concept-row">
-        <div class="who">Huntley · Carson<span class="who-meta">"Ralph" loop · Compound Product</span></div>
-        <div class="idea">Pick next task → fresh context → work → check → repeat. State on disk; agent is amnesiac.</div>
-        <div class="where">ralph_core/phase_machine.py · loop.py<br>state/&lt;task.id&gt;/{prd,events,evidence}</div>
+      <div class="role-card">
+        <div class="role-mono">◎</div>
+        <div>
+          <p class="role-name">Hardware in the loop</p>
+          <p class="role-desc"><strong>Compile, flash, monitor, debug</strong> on real targets. Gates tie progress to <strong>what passed, failed, and why</strong> — before merge rhetoric.</p>
+        </div>
       </div>
-      <div class="concept-row">
-        <div class="who">Anthropic<span class="who-meta">Effective harnesses · Managed Agents</span></div>
-        <div class="idea">Brain / hands / session split. Test ratchet. Append-only event log makes runs recoverable.</div>
-        <div class="where">ralph_core/tools/events.py · evidence.py<br>AGENTS.md · Test ratchet rule</div>
+      <div class="role-card">
+        <div class="role-mono">∞</div>
+        <div>
+          <p class="role-name">One harness that loads hardware / firmware toolchains</p>
+          <p class="role-desc">Packs declare the <strong>compilers, SDKs, and on-target runners</strong> your tree uses — the harness loads them and <strong>binds</strong> them in policy and gates.</p>
+        </div>
       </div>
-      <div class="concept-row">
-        <div class="who">Cursor<span class="who-meta">Scaling autonomous coding</span></div>
-        <div class="idea">Planner / Worker / Judge separation. Different roles, different models, optimised independently.</div>
-        <div class="where">ralph_core/roles/{planner,worker,judge,repair}.py<br>packs/augury_iot/runner_policy.yaml</div>
-      </div>
-      <div class="concept-row">
-        <div class="who">Osmani<span class="who-meta">Long-running Agents · Five patterns</span></div>
-        <div class="idea">Checkpoint &amp; resume, delegated approval, memory layering, ambient processing, fleet orchestration.</div>
-        <div class="where">phase-status.json · ApprovalStore<br>--resume · --approve · validation_matrix</div>
+      <div class="role-card">
+        <div class="role-mono">↻</div>
+        <div>
+          <p class="role-name">Memory that compounds</p>
+          <p class="role-desc"><strong>phase-status</strong>, evidence stores, and the <strong>wiki</strong> survive crashes and sessions — files, not chat scrollback.</p>
+        </div>
       </div>
     </div>
+    <p class="micro" style="margin-top:var(--space-6);">
+      Policy and provenance live <strong>in-repo</strong> with the code they govern — not “the model remembers.”
+    </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 4 — ONE REAL TASK (THE SPEC)
+     SLIDE 3 — THE PHASE MACHINE
 ================================================================ -->
-<section class="slide" id="s4">
+<section class="slide tall" id="s3">
   <div class="slide-inner fade">
-    <div class="eyebrow">Anchor · what the harness actually runs</div>
-    <h2 class="display-3">The spec is the contract. Everything else is generated from it.</h2>
+    <div class="eyebrow">The loop · bench_core/phases/</div>
+    <h2 class="display-3">From intent to verified change in six steps</h2>
     <p class="body" style="margin-top:var(--space-5);max-width:64ch;">
-      One YAML file declares the task, the repos that get loaded, the bench device, the deployment policy,
-      and the exact <span class="mono">done_criteria</span> that must produce evidence to pass.
-      The Planner reads it. The Worker reads it. The Judge grades against it.
+      Nineteen named phases execute on disk; below is the arc. Handoffs stay in files — resume from <span class="mono">phase-status.json</span> after crashes, resets, or runner swaps.
     </p>
-    <div class="code-anchor" style="margin-top:var(--space-7);">
-      <div class="code-header">
-        <span><span class="fileref" style="background:rgba(255,255,255,.06);color:#C8CDD6">specs/apus-installation-service.yaml</span></span>
-        <span>YAML · 180 lines</span>
-      </div>
-<pre><span class="tok-key">task</span>:
-  <span class="tok-key">id</span>: <span class="tok-str">bench-apus-mp255-port</span>
-  <span class="tok-key">title</span>: <span class="tok-str">Port apus-installation-service to MP255</span>
-  <span class="tok-key">pack</span>: <span class="tok-str">augury_iot</span>
-  <span class="tok-key">platform</span>: <span class="tok-str">mp255-ulrpm</span>
-  <span class="tok-key">tags</span>: [<span class="tok-str">mp255, yocto, installation, otsn, hil</span>]
-
-  <span class="tok-key">repos</span>:
-    <span class="tok-key">core</span>:
-      - { <span class="tok-key">name</span>: <span class="tok-str">augury-node</span>,                <span class="tok-key">role</span>: <span class="tok-str">platform-build</span>      }
-      - { <span class="tok-key">name</span>: <span class="tok-str">apus-installation-service</span>,  <span class="tok-key">role</span>: <span class="tok-str">installation-service</span>}
-      - { <span class="tok-key">name</span>: <span class="tok-str">go-sdk-otsn</span>,                <span class="tok-key">role</span>: <span class="tok-str">otsn-contract</span>       }
-      - { <span class="tok-key">name</span>: <span class="tok-str">halo-node</span>,                  <span class="tok-key">role</span>: <span class="tok-str">node-runtime</span>        }
-
-  <span class="tok-key">hil</span>: { <span class="tok-key">board_id</span>: <span class="tok-str">local-mp255-bench-01</span>, <span class="tok-key">device_ip</span>: <span class="tok-str">192.168.4.10</span>, <span class="tok-key">write_policy</span>: <span class="tok-str">hitl</span> }
-
-  <span class="tok-key">done_criteria</span>:
-    - <span class="tok-key">id</span>: <span class="tok-str">otsn-node-info-json</span>
-      <span class="tok-key">description</span>: <span class="tok-str">augury_node_info --json must satisfy go-sdk-otsn NodeInfo shape</span>
-      <span class="tok-key">evidence</span>:          [<span class="tok-str">go_sdk_contract, hil_command</span>]
-      <span class="tok-key">test_class</span>:        <span class="tok-str">tested_always</span>          <span class="tok-cmt"># bench runs this every iteration</span>
-      <span class="tok-key">classifier_inputs</span>: [<span class="tok-str">stderr, dmesg</span>]         <span class="tok-cmt"># inputs to ClassifierRegistry on failure</span>
-      <span class="tok-key">risk_class</span>:        <span class="tok-str">fleet_runtime_contract</span>
-    <span class="tok-cmt"># …six more criteria (apus-service, cloud-device, cloud-data-flowing, …)</span>
-
-  <span class="tok-key">evolution</span>: { <span class="tok-key">wiki</span>: <span class="tok-num">true</span>, <span class="tok-key">mcp</span>: <span class="tok-num">true</span>, <span class="tok-key">harness</span>: <span class="tok-num">true</span> }
-</pre>
+    <div class="ribbon ribbon--6">
+      <div class="ribbon-cell"><div class="ribbon-num">01</div><div class="ribbon-name">PLAN</div></div>
+      <div class="ribbon-cell"><div class="ribbon-num">02</div><div class="ribbon-name">WORK</div></div>
+      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">03</div><div class="ribbon-name">PRE-DEPLOY<br>VALIDATE</div></div>
+      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">04</div><div class="ribbon-name">READ_ONLY<br>HIL</div></div>
+      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">05</div><div class="ribbon-name">DEPLOY<br>+ VERIFY</div></div>
+      <div class="ribbon-cell" data-tier="evolve"><div class="ribbon-num">06</div><div class="ribbon-name">LEARN<br>+ IMPROVE</div></div>
     </div>
-    <p class="micro" style="margin-top:var(--space-5);">
-      Reading order in code:
-      <span class="fileref">ralph_core/tools/schema.py</span>
-      <span class="fileref">load_spec → validate_spec</span>
-      <span class="fileref">ralph_core/tools/repo_index.py</span>
-    </p>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 5 — THE PHASE MACHINE
-================================================================ -->
-<section class="slide" id="s5">
-  <div class="slide-inner fade">
-    <div class="eyebrow">The loop · ralph_core/phase_machine.py</div>
-    <h2 class="display-3">Thirteen explicit phases. Files, not prompts, advance the state.</h2>
-    <p class="body" style="margin-top:var(--space-5);max-width:62ch;">
-      Each phase has a contract, a producer (worker / validator / role) and an output that the next phase reads from disk.
-      A model crash, a context reset, or a different runner tomorrow does not lose progress —
-      <span class="mono">phase-status.json</span> is the resume point.
-    </p>
-    <div class="ribbon">
-      <div class="ribbon-cell"><div class="ribbon-num">01</div><div class="ribbon-name">STARTUP</div></div>
-      <div class="ribbon-cell"><div class="ribbon-num">02</div><div class="ribbon-name">PLAN</div></div>
-      <div class="ribbon-cell"><div class="ribbon-num">03</div><div class="ribbon-name">WORK</div></div>
-      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">04</div><div class="ribbon-name">HOST<br>VALIDATE</div></div>
-      <div class="ribbon-cell"><div class="ribbon-num">05</div><div class="ribbon-name">BUILD</div></div>
-      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">06</div><div class="ribbon-name">ARTIFACT<br>VALIDATE</div></div>
-      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">07</div><div class="ribbon-name">READ_ONLY<br>HIL</div></div>
-      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">08</div><div class="ribbon-name">APPROVAL<br>WAIT</div></div>
-      <div class="ribbon-cell"><div class="ribbon-num">09</div><div class="ribbon-name">DEPLOY</div></div>
-      <div class="ribbon-cell" data-tier="gate"><div class="ribbon-num">10</div><div class="ribbon-name">POST_DEPLOY<br>HIL</div></div>
-      <div class="ribbon-cell" data-tier="judge"><div class="ribbon-num">11</div><div class="ribbon-name">JUDGE</div></div>
-      <div class="ribbon-cell"><div class="ribbon-num">12</div><div class="ribbon-name">REPAIR</div></div>
-      <div class="ribbon-cell" data-tier="evolve"><div class="ribbon-num">13</div><div class="ribbon-name">EVOLVE</div></div>
-    </div>
-    <div class="eyebrow" style="margin-top:var(--space-5);">The pattern · every gate has the same shape</div>
-    <div class="diagram-wrap">
-      <div class="diagram-wrap-inner">
-<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 768 242"><svg class="d2-921187319 d2-svg" width="768" height="242" viewBox="-25 -25 768 242"><rect x="-25.000000" y="-25.000000" width="768.000000" height="242.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
-.d2-921187319 .text-bold {
-	font-family: "d2-921187319-font-bold";
-}
-@font-face {
-	font-family: d2-921187319-font-bold;
-	src: url("data:application/font-woff;base64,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");
-}
-.d2-921187319 .text-italic {
-	font-family: "d2-921187319-font-italic";
-}
-@font-face {
-	font-family: d2-921187319-font-italic;
-	src: url("data:application/font-woff;base64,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");
-}]]></style><style type="text/css"><![CDATA[.shape {
-  shape-rendering: geometricPrecision;
-  stroke-linejoin: round;
-}
-.connection {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.blend {
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-		.d2-921187319 .fill-N1{fill:#0A0F25;}
-		.d2-921187319 .fill-N2{fill:#676C7E;}
-		.d2-921187319 .fill-N3{fill:#9499AB;}
-		.d2-921187319 .fill-N4{fill:#CFD2DD;}
-		.d2-921187319 .fill-N5{fill:#DEE1EB;}
-		.d2-921187319 .fill-N6{fill:#EEF1F8;}
-		.d2-921187319 .fill-N7{fill:#FFFFFF;}
-		.d2-921187319 .fill-B1{fill:#0D32B2;}
-		.d2-921187319 .fill-B2{fill:#0D32B2;}
-		.d2-921187319 .fill-B3{fill:#E3E9FD;}
-		.d2-921187319 .fill-B4{fill:#E3E9FD;}
-		.d2-921187319 .fill-B5{fill:#EDF0FD;}
-		.d2-921187319 .fill-B6{fill:#F7F8FE;}
-		.d2-921187319 .fill-AA2{fill:#4A6FF3;}
-		.d2-921187319 .fill-AA4{fill:#EDF0FD;}
-		.d2-921187319 .fill-AA5{fill:#F7F8FE;}
-		.d2-921187319 .fill-AB4{fill:#EDF0FD;}
-		.d2-921187319 .fill-AB5{fill:#F7F8FE;}
-		.d2-921187319 .stroke-N1{stroke:#0A0F25;}
-		.d2-921187319 .stroke-N2{stroke:#676C7E;}
-		.d2-921187319 .stroke-N3{stroke:#9499AB;}
-		.d2-921187319 .stroke-N4{stroke:#CFD2DD;}
-		.d2-921187319 .stroke-N5{stroke:#DEE1EB;}
-		.d2-921187319 .stroke-N6{stroke:#EEF1F8;}
-		.d2-921187319 .stroke-N7{stroke:#FFFFFF;}
-		.d2-921187319 .stroke-B1{stroke:#0D32B2;}
-		.d2-921187319 .stroke-B2{stroke:#0D32B2;}
-		.d2-921187319 .stroke-B3{stroke:#E3E9FD;}
-		.d2-921187319 .stroke-B4{stroke:#E3E9FD;}
-		.d2-921187319 .stroke-B5{stroke:#EDF0FD;}
-		.d2-921187319 .stroke-B6{stroke:#F7F8FE;}
-		.d2-921187319 .stroke-AA2{stroke:#4A6FF3;}
-		.d2-921187319 .stroke-AA4{stroke:#EDF0FD;}
-		.d2-921187319 .stroke-AA5{stroke:#F7F8FE;}
-		.d2-921187319 .stroke-AB4{stroke:#EDF0FD;}
-		.d2-921187319 .stroke-AB5{stroke:#F7F8FE;}
-		.d2-921187319 .background-color-N1{background-color:#0A0F25;}
-		.d2-921187319 .background-color-N2{background-color:#676C7E;}
-		.d2-921187319 .background-color-N3{background-color:#9499AB;}
-		.d2-921187319 .background-color-N4{background-color:#CFD2DD;}
-		.d2-921187319 .background-color-N5{background-color:#DEE1EB;}
-		.d2-921187319 .background-color-N6{background-color:#EEF1F8;}
-		.d2-921187319 .background-color-N7{background-color:#FFFFFF;}
-		.d2-921187319 .background-color-B1{background-color:#0D32B2;}
-		.d2-921187319 .background-color-B2{background-color:#0D32B2;}
-		.d2-921187319 .background-color-B3{background-color:#E3E9FD;}
-		.d2-921187319 .background-color-B4{background-color:#E3E9FD;}
-		.d2-921187319 .background-color-B5{background-color:#EDF0FD;}
-		.d2-921187319 .background-color-B6{background-color:#F7F8FE;}
-		.d2-921187319 .background-color-AA2{background-color:#4A6FF3;}
-		.d2-921187319 .background-color-AA4{background-color:#EDF0FD;}
-		.d2-921187319 .background-color-AA5{background-color:#F7F8FE;}
-		.d2-921187319 .background-color-AB4{background-color:#EDF0FD;}
-		.d2-921187319 .background-color-AB5{background-color:#F7F8FE;}
-		.d2-921187319 .color-N1{color:#0A0F25;}
-		.d2-921187319 .color-N2{color:#676C7E;}
-		.d2-921187319 .color-N3{color:#9499AB;}
-		.d2-921187319 .color-N4{color:#CFD2DD;}
-		.d2-921187319 .color-N5{color:#DEE1EB;}
-		.d2-921187319 .color-N6{color:#EEF1F8;}
-		.d2-921187319 .color-N7{color:#FFFFFF;}
-		.d2-921187319 .color-B1{color:#0D32B2;}
-		.d2-921187319 .color-B2{color:#0D32B2;}
-		.d2-921187319 .color-B3{color:#E3E9FD;}
-		.d2-921187319 .color-B4{color:#E3E9FD;}
-		.d2-921187319 .color-B5{color:#EDF0FD;}
-		.d2-921187319 .color-B6{color:#F7F8FE;}
-		.d2-921187319 .color-AA2{color:#4A6FF3;}
-		.d2-921187319 .color-AA4{color:#EDF0FD;}
-		.d2-921187319 .color-AA5{color:#F7F8FE;}
-		.d2-921187319 .color-AB4{color:#EDF0FD;}
-		.d2-921187319 .color-AB5{color:#F7F8FE;}.appendix text.text{fill:#0A0F25}.md{--color-fg-default:#0A0F25;--color-fg-muted:#676C7E;--color-fg-subtle:#9499AB;--color-canvas-default:#FFFFFF;--color-canvas-subtle:#EEF1F8;--color-border-default:#0D32B2;--color-border-muted:#0D32B2;--color-neutral-muted:#EEF1F8;--color-accent-fg:#0D32B2;--color-accent-emphasis:#0D32B2;--color-attention-subtle:#676C7E;--color-danger-fg:red;}.sketch-overlay-B1{fill:url(#streaks-darker-d2-921187319);mix-blend-mode:lighten}.sketch-overlay-B2{fill:url(#streaks-darker-d2-921187319);mix-blend-mode:lighten}.sketch-overlay-B3{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-B4{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-B5{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-B6{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-AA2{fill:url(#streaks-dark-d2-921187319);mix-blend-mode:overlay}.sketch-overlay-AA4{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-AA5{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-AB4{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-AB5{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-N1{fill:url(#streaks-darker-d2-921187319);mix-blend-mode:lighten}.sketch-overlay-N2{fill:url(#streaks-dark-d2-921187319);mix-blend-mode:overlay}.sketch-overlay-N3{fill:url(#streaks-normal-d2-921187319);mix-blend-mode:color-burn}.sketch-overlay-N4{fill:url(#streaks-normal-d2-921187319);mix-blend-mode:color-burn}.sketch-overlay-N5{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-N6{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.sketch-overlay-N7{fill:url(#streaks-bright-d2-921187319);mix-blend-mode:darken}.light-code{display: block}.dark-code{display: none}]]></style><g class="d29yaw=="><g class="shape" ><rect x="0.000000" y="63.000000" width="89.000000" height="66.000000" rx="8.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="44.500000" y="101.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">WORK</text></g><g class="Z2F0ZQ=="><g class="shape" ><rect x="256.000000" y="21.000000" width="132.000000" height="66.000000" rx="8.000000" stroke="#1E5BFF" fill="#EAF1FF" style="stroke-width:2;" /></g><text x="322.000000" y="59.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">GATE PHASE</text></g><g class="bmV4dA=="><g class="shape" ><rect x="587.000000" y="0.000000" width="131.000000" height="66.000000" rx="8.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="652.500000" y="38.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">NEXT PHASE</text></g><g class="cmVwYWly"><g class="shape" ><rect x="604.000000" y="126.000000" width="97.000000" height="66.000000" rx="8.000000" stroke="#B45A00" fill="#FFF4E5" style="stroke-width:2;" /></g><text x="652.500000" y="164.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">REPAIR</text></g><g class="KHdvcmsgLSZndDsgZ2F0ZSlbMF0="><marker id="mk-d2-921187319-101091269" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#8A8F99" class="connection" stroke-width="2" /> </marker><path d="M 89.923019 81.025639 C 155.699997 59.098999 189.300003 53.500000 252.500000 53.500000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-921187319-101091269)" mask="url(#d2-921187319)" /></g><g class="KGdhdGUgLSZndDsgbmV4dClbMF0="><marker id="mk-d2-921187319-2452961339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#0E7C3A" class="connection" stroke-width="2" /> </marker><path d="M 389.485754 44.761710 C 467.500000 35.400002 507.500000 33.000000 584.000000 33.000000" stroke="#0E7C3A" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-921187319-2452961339)" mask="url(#d2-921187319)" /><text x="487.000000" y="40.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">pass</text></g><g class="KGdhdGUgLSZndDsgcmVwYWlyKVswXQ=="><marker id="mk-d2-921187319-294947772" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#B42318" class="connection" stroke-width="2" /> </marker><path d="M 389.369567 79.210436 C 467.500000 108.900002 510.899994 122.500000 600.625345 145.506499" stroke="#B42318" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-921187319-294947772)" mask="url(#d2-921187319)" /><text x="494.500000" y="123.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">fail</text></g><g class="KHJlcGFpciAtJmd0OyB3b3JrKVswXQ=="><marker id="mk-d2-921187319-2325054339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#1E5BFF" class="connection" stroke-width="2" /> </marker><path d="M 602.508781 163.437209 C 510.899994 172.050003 454.399994 174.250000 404.750000 174.250000 C 355.100006 174.250000 155.699997 164.050003 91.491756 125.066424" stroke="#1E5BFF" fill="none" class="connection" style="stroke-width:2;stroke-dasharray:8.000000,7.892511;" marker-end="url(#mk-d2-921187319-2325054339)" mask="url(#d2-921187319)" /><text x="340.500000" y="179.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">retry within budget</text></g><mask id="d2-921187319" maskUnits="userSpaceOnUse" x="-25" y="-25" width="768" height="242">
-<rect x="-25" y="-25" width="768" height="242" fill="white"></rect>
-<rect x="469.000000" y="24.000000" width="36" height="21" fill="black"></rect>
-<rect x="482.000000" y="107.000000" width="25" height="21" fill="black"></rect>
-<rect x="275.000000" y="163.000000" width="131" height="21" fill="black"></rect>
-</mask></svg></svg>
-      </div>
-    </div>
+    <ol class="body" style="margin-top:var(--space-5); max-width:70ch; padding-left:1.25rem; line-height:1.55;">
+      <li style="margin-bottom:var(--space-3);"><strong>Plan</strong> — Scope the task, choose the path, and define success.</li>
+      <li style="margin-bottom:var(--space-3);"><strong>Work</strong> — Execute the task and produce the candidate change.</li>
+      <li style="margin-bottom:var(--space-3);"><strong>Pre-deploy validation</strong> — Validate on the host and on generated artifacts before touching the target.</li>
+      <li style="margin-bottom:var(--space-3);"><strong>Hardware-in-the-loop validation</strong> — Read-only HIL checks: safe to proceed.</li>
+      <li style="margin-bottom:var(--space-3);"><strong>Deploy &amp; verify</strong> — <strong>Human in the loop</strong> for approvals and deploy gates where the spec requires it; then post-deploy HIL on real hardware.</li>
+      <li style="margin-bottom:0;"><strong>Learn &amp; improve</strong> — Judge outcome; <strong>repair failures</strong> within the retry budget; evolve docs and packs for the next run.</li>
+    </ol>
     <p class="micro" style="margin-top:var(--space-6); display:flex; gap:10px; flex-wrap:wrap;">
-      <span class="chip"><span class="chip-dot" style="background:var(--accent)"></span>Gate phase — blocks progress on failure</span>
+      <span class="chip"><span class="chip-dot" style="background:var(--accent)"></span>Gate blocks on failure</span>
       <span class="chip"><span class="chip-dot" style="background:var(--ok)"></span>Independent evaluator</span>
       <span class="chip"><span class="chip-dot" style="background:var(--warn)"></span>Wiki + MCP proposals emitted</span>
       <span class="fileref">AGENTS.md · Phase machine</span>
@@ -1108,549 +1018,185 @@
 </section>
 
 <!-- ================================================================
-     SLIDE 6 — FOUR ROLES, SEPARATED
+     SLIDE 4 — WIKI (SOURCE OF TRUTH)
 ================================================================ -->
-<section class="slide tall" id="s6">
+<section class="slide tall" id="s4">
   <div class="slide-inner fade">
-    <div class="eyebrow">Roles · ralph_core/roles/</div>
-    <h2 class="display-3">Worker can't grade itself. Each role is a separate module.</h2>
-    <p class="body" style="margin-top:var(--space-5);max-width:62ch;">
-      Cursor's published finding is that splitting Planner / Worker / Judge is what makes long-running coding work — different prompts, often different models.
-      The harness encodes that split as four files. The runner picks a model per role.
+    <div class="eyebrow">Source of truth · HIL-evolved wiki</div>
+    <h2 class="display-3">The wiki is durable memory — not the chat log.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Version-controlled markdown is a <strong>first-class artifact</strong>: architecture, integration quirks, gate semantics, and what actually worked on the bench.
+      When <strong>READ_ONLY_HIL</strong>, <strong>POST_DEPLOY_HIL</strong>, and <strong>JUDGE</strong> emit verdicts and evidence paths, the loop <strong>updates the wiki</strong> so the next worker starts from <strong>ground truth</strong> — not inference.
     </p>
-    <div class="role-grid">
-      <div class="role-card">
-        <div class="role-mono">P</div>
-        <div>
-          <div class="role-name">Planner</div>
-          <span class="fileref">ralph_core/roles/planner.py</span>
-          <p class="role-desc">Decomposes the spec into a PRD of tasks aligned to <span class="mono">done_criteria</span>. Reads repo conventions, skills, docs sources.</p>
-        </div>
+    <div class="mac-window" role="img" aria-label="Example wiki page rendered in repo Preview tab: Node Cloud Authentication">
+      <div class="mac-titlebar">
+        <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="mac-title">wiki / Node-Cloud-Authentication.md — Preview</span>
+        <span class="mac-spacer" aria-hidden="true"></span>
       </div>
-      <div class="role-card">
-        <div class="role-mono">W</div>
-        <div>
-          <div class="role-name">Worker</div>
-          <span class="fileref">ralph_core/roles/worker.py</span>
-          <p class="role-desc">Implements one PRD task at a time. Writes code, runs commands via the tool registry, files evidence under <span class="mono">state/&lt;id&gt;/evidence/</span>.</p>
-        </div>
+      <div class="mac-tabs">
+        <span class="mac-tab is-active">Preview</span>
+        <span class="mac-tab">Code</span>
+        <span class="mac-tab">Blame</span>
       </div>
-      <div class="role-card">
-        <div class="role-mono">J</div>
-        <div>
-          <div class="role-name">Judge</div>
-          <span class="fileref">ralph_core/roles/judge.py</span>
-          <p class="role-desc">Independent evaluator. Reads evidence, scores each criterion, writes <span class="mono">verdict.json</span>: <em>PASS · FAIL · ESCALATE</em>.</p>
-        </div>
+      <div class="mac-meta">
+        <span>344 lines · 21.8 KB</span>
+        <span class="fileref">Example capture — swap for your repo</span>
       </div>
-      <div class="role-card">
-        <div class="role-mono">R</div>
-        <div>
-          <div class="role-name">Repair</div>
-          <span class="fileref">ralph_core/roles/repair.py</span> · <span class="fileref">ralph_core/classifiers/</span>
-          <p class="role-desc">Triages failures through a typed <span class="mono">ClassifierRegistry</span> — slot-scoped matchers (<span class="mono">Common · BuildSystem · BoardProfile · Flash · Runtime</span>) propose hypotheses with cited evidence. Never weakens tests silently.</p>
-        </div>
+      <div class="mac-body">
+        <img src="assets/wiki-node-cloud-auth-preview.png" alt="Screenshot: Node Cloud Authentication wiki document in Preview mode with frontmatter, headings, and identity-on-disk table" loading="lazy" decoding="async" />
       </div>
     </div>
-    <div class="eyebrow" style="margin-top:var(--space-5);">The handoff · what each role passes to the next</div>
-    <div class="role-flow">
-      <span class="role-flow-step">planner</span>
-      <span class="role-flow-edge"><span class="role-flow-edge-label">prd.json</span></span>
-      <span class="role-flow-step">worker</span>
-      <span class="role-flow-edge"><span class="role-flow-edge-label">evidence/</span></span>
-      <span class="role-flow-step">judge</span>
-      <span class="role-flow-edge fail"><span class="role-flow-edge-label">FAIL</span></span>
-      <span class="role-flow-step">repair</span>
-      <span class="role-flow-edge"><span class="role-flow-edge-label">repair-plan.md</span></span>
-      <span class="role-flow-step">worker</span>
-      <span class="role-flow-edge"><span class="role-flow-edge-label">revised</span></span>
-      <span class="role-flow-step">judge</span>
-      <span class="role-flow-edge pass"><span class="role-flow-edge-label">PASS</span></span>
-      <span class="role-flow-step done">DONE</span>
-    </div>
-    <p class="micro" style="margin-top:var(--space-6);">
-      Per-role model selection lives in
-      <span class="fileref">packs/augury_iot/runner_policy.yaml</span> · same loop, different brains where it pays off.
+    <p class="micro" style="margin-top:var(--space-7); display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <span class="fileref">ralph_core/tools/evolution.py</span>
+      <span class="chip"><span class="chip-dot" style="background:var(--warn)"></span>WikiProposal · MCPToolProposal · EVOLVE</span>
+      <span>Chat evaporates. <span class="mono">state/&lt;task-id&gt;/</span> and wiki ship in <strong>reviewable diffs</strong> like the rest of the tree.</span>
     </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 7 — SYSTEM ARCHITECTURE
+     SLIDE 5 — DEMO TIME · RUN COMMAND
 ================================================================ -->
-<section class="slide tall" id="s7">
+<section class="slide tall" id="s5">
   <div class="slide-inner fade">
-    <div class="eyebrow">Architecture · what makes up the system</div>
-    <h2 class="display-3">Five pieces, one closed loop.</h2>
-    <p class="body" style="margin-top:var(--space-5);max-width:62ch;">
-      <span class="mono">ralph_core</span> is the engine. <span class="mono">packs/&lt;domain&gt;/</span> is the policy.
-      <span class="mono">state/&lt;task-id&gt;/</span> is durable output. The repos and MCPs are what the harness can touch.
-      Every line in the diagram is a file path or a deliberate read/write.
+    <div class="eyebrow">iot-ralph-loop · HIL Agent Bench</div>
+    <h2 class="display-3">Demo Time</h2>
+    <p class="lead" style="max-width:64ch;">
+      Two terminals. One spec. Live bench.
     </p>
-    <div class="diagram-wrap wide">
-      <div class="diagram-wrap-inner">
-<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1804 861"><svg class="d2-1653372337 d2-svg" width="1804" height="861" viewBox="-25 -25 1804 861"><rect x="-25.000000" y="-25.000000" width="1804.000000" height="861.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
-.d2-1653372337 .text {
-	font-family: "d2-1653372337-font-regular";
-}
-@font-face {
-	font-family: d2-1653372337-font-regular;
-	src: url("data:application/font-woff;base64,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");
-}
-.d2-1653372337 .text-bold {
-	font-family: "d2-1653372337-font-bold";
-}
-@font-face {
-	font-family: d2-1653372337-font-bold;
-	src: url("data:application/font-woff;base64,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");
-}
-.d2-1653372337 .text-italic {
-	font-family: "d2-1653372337-font-italic";
-}
-@font-face {
-	font-family: d2-1653372337-font-italic;
-	src: url("data:application/font-woff;base64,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");
-}]]></style><style type="text/css"><![CDATA[.shape {
-  shape-rendering: geometricPrecision;
-  stroke-linejoin: round;
-}
-.connection {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.blend {
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-		.d2-1653372337 .fill-N1{fill:#0A0F25;}
-		.d2-1653372337 .fill-N2{fill:#676C7E;}
-		.d2-1653372337 .fill-N3{fill:#9499AB;}
-		.d2-1653372337 .fill-N4{fill:#CFD2DD;}
-		.d2-1653372337 .fill-N5{fill:#DEE1EB;}
-		.d2-1653372337 .fill-N6{fill:#EEF1F8;}
-		.d2-1653372337 .fill-N7{fill:#FFFFFF;}
-		.d2-1653372337 .fill-B1{fill:#0D32B2;}
-		.d2-1653372337 .fill-B2{fill:#0D32B2;}
-		.d2-1653372337 .fill-B3{fill:#E3E9FD;}
-		.d2-1653372337 .fill-B4{fill:#E3E9FD;}
-		.d2-1653372337 .fill-B5{fill:#EDF0FD;}
-		.d2-1653372337 .fill-B6{fill:#F7F8FE;}
-		.d2-1653372337 .fill-AA2{fill:#4A6FF3;}
-		.d2-1653372337 .fill-AA4{fill:#EDF0FD;}
-		.d2-1653372337 .fill-AA5{fill:#F7F8FE;}
-		.d2-1653372337 .fill-AB4{fill:#EDF0FD;}
-		.d2-1653372337 .fill-AB5{fill:#F7F8FE;}
-		.d2-1653372337 .stroke-N1{stroke:#0A0F25;}
-		.d2-1653372337 .stroke-N2{stroke:#676C7E;}
-		.d2-1653372337 .stroke-N3{stroke:#9499AB;}
-		.d2-1653372337 .stroke-N4{stroke:#CFD2DD;}
-		.d2-1653372337 .stroke-N5{stroke:#DEE1EB;}
-		.d2-1653372337 .stroke-N6{stroke:#EEF1F8;}
-		.d2-1653372337 .stroke-N7{stroke:#FFFFFF;}
-		.d2-1653372337 .stroke-B1{stroke:#0D32B2;}
-		.d2-1653372337 .stroke-B2{stroke:#0D32B2;}
-		.d2-1653372337 .stroke-B3{stroke:#E3E9FD;}
-		.d2-1653372337 .stroke-B4{stroke:#E3E9FD;}
-		.d2-1653372337 .stroke-B5{stroke:#EDF0FD;}
-		.d2-1653372337 .stroke-B6{stroke:#F7F8FE;}
-		.d2-1653372337 .stroke-AA2{stroke:#4A6FF3;}
-		.d2-1653372337 .stroke-AA4{stroke:#EDF0FD;}
-		.d2-1653372337 .stroke-AA5{stroke:#F7F8FE;}
-		.d2-1653372337 .stroke-AB4{stroke:#EDF0FD;}
-		.d2-1653372337 .stroke-AB5{stroke:#F7F8FE;}
-		.d2-1653372337 .background-color-N1{background-color:#0A0F25;}
-		.d2-1653372337 .background-color-N2{background-color:#676C7E;}
-		.d2-1653372337 .background-color-N3{background-color:#9499AB;}
-		.d2-1653372337 .background-color-N4{background-color:#CFD2DD;}
-		.d2-1653372337 .background-color-N5{background-color:#DEE1EB;}
-		.d2-1653372337 .background-color-N6{background-color:#EEF1F8;}
-		.d2-1653372337 .background-color-N7{background-color:#FFFFFF;}
-		.d2-1653372337 .background-color-B1{background-color:#0D32B2;}
-		.d2-1653372337 .background-color-B2{background-color:#0D32B2;}
-		.d2-1653372337 .background-color-B3{background-color:#E3E9FD;}
-		.d2-1653372337 .background-color-B4{background-color:#E3E9FD;}
-		.d2-1653372337 .background-color-B5{background-color:#EDF0FD;}
-		.d2-1653372337 .background-color-B6{background-color:#F7F8FE;}
-		.d2-1653372337 .background-color-AA2{background-color:#4A6FF3;}
-		.d2-1653372337 .background-color-AA4{background-color:#EDF0FD;}
-		.d2-1653372337 .background-color-AA5{background-color:#F7F8FE;}
-		.d2-1653372337 .background-color-AB4{background-color:#EDF0FD;}
-		.d2-1653372337 .background-color-AB5{background-color:#F7F8FE;}
-		.d2-1653372337 .color-N1{color:#0A0F25;}
-		.d2-1653372337 .color-N2{color:#676C7E;}
-		.d2-1653372337 .color-N3{color:#9499AB;}
-		.d2-1653372337 .color-N4{color:#CFD2DD;}
-		.d2-1653372337 .color-N5{color:#DEE1EB;}
-		.d2-1653372337 .color-N6{color:#EEF1F8;}
-		.d2-1653372337 .color-N7{color:#FFFFFF;}
-		.d2-1653372337 .color-B1{color:#0D32B2;}
-		.d2-1653372337 .color-B2{color:#0D32B2;}
-		.d2-1653372337 .color-B3{color:#E3E9FD;}
-		.d2-1653372337 .color-B4{color:#E3E9FD;}
-		.d2-1653372337 .color-B5{color:#EDF0FD;}
-		.d2-1653372337 .color-B6{color:#F7F8FE;}
-		.d2-1653372337 .color-AA2{color:#4A6FF3;}
-		.d2-1653372337 .color-AA4{color:#EDF0FD;}
-		.d2-1653372337 .color-AA5{color:#F7F8FE;}
-		.d2-1653372337 .color-AB4{color:#EDF0FD;}
-		.d2-1653372337 .color-AB5{color:#F7F8FE;}.appendix text.text{fill:#0A0F25}.md{--color-fg-default:#0A0F25;--color-fg-muted:#676C7E;--color-fg-subtle:#9499AB;--color-canvas-default:#FFFFFF;--color-canvas-subtle:#EEF1F8;--color-border-default:#0D32B2;--color-border-muted:#0D32B2;--color-neutral-muted:#EEF1F8;--color-accent-fg:#0D32B2;--color-accent-emphasis:#0D32B2;--color-attention-subtle:#676C7E;--color-danger-fg:red;}.sketch-overlay-B1{fill:url(#streaks-darker-d2-1653372337);mix-blend-mode:lighten}.sketch-overlay-B2{fill:url(#streaks-darker-d2-1653372337);mix-blend-mode:lighten}.sketch-overlay-B3{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-B4{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-B5{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-B6{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-AA2{fill:url(#streaks-dark-d2-1653372337);mix-blend-mode:overlay}.sketch-overlay-AA4{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-AA5{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-AB4{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-AB5{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-N1{fill:url(#streaks-darker-d2-1653372337);mix-blend-mode:lighten}.sketch-overlay-N2{fill:url(#streaks-dark-d2-1653372337);mix-blend-mode:overlay}.sketch-overlay-N3{fill:url(#streaks-normal-d2-1653372337);mix-blend-mode:color-burn}.sketch-overlay-N4{fill:url(#streaks-normal-d2-1653372337);mix-blend-mode:color-burn}.sketch-overlay-N5{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-N6{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.sketch-overlay-N7{fill:url(#streaks-bright-d2-1653372337);mix-blend-mode:darken}.light-code{display: block}.dark-code{display: none}]]></style><g class="cmFscGhfY29yZQ== container"><g class="shape" ><rect x="0.000000" y="0.000000" width="1019.000000" height="292.000000" rx="10.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="509.500000" y="33.000000" fill="#0E1116" class="text" style="text-anchor:middle;font-size:28px">ralph_core/</text></g><g class="cGFjaw== container"><g class="shape" ><rect x="170.000000" y="413.000000" width="329.000000" height="398.000000" rx="10.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="334.500000" y="446.000000" fill="#0E1116" class="text" style="text-anchor:middle;font-size:28px">packs/augury_iot/</text></g><g class="c3RhdGU= container"><g class="shape" ><rect x="559.000000" y="413.000000" width="252.000000" height="398.000000" rx="10.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="685.000000" y="446.000000" fill="#0E1116" class="text" style="text-anchor:middle;font-size:28px">state/&lt;task-id&gt;/</text></g><g class="cmVwb3M= container"><g class="shape" ><rect x="871.000000" y="519.000000" width="542.000000" height="186.000000" rx="10.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="1142.000000" y="552.000000" fill="#0E1116" class="text" style="text-anchor:middle;font-size:28px">Repos under harness control</text></g><g class="bWNwcw== highlight"><g class="shape" ><rect x="1079.000000" y="0.000000" width="675.000000" height="292.000000" rx="10.000000" stroke="#1E5BFF" fill="#EAF1FF" style="stroke-width:2;" /></g><text x="1416.500000" y="33.000000" fill="#0E1116" class="text" style="text-anchor:middle;font-size:28px">MCP tool surface</text></g><g class="cmFscGhfY29yZS5wbQ== child"><g class="shape" ><rect x="60.000000" y="60.000000" width="334.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="227.000000" y="98.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">phase_machine.py</text></g><g class="cmFscGhfY29yZS5yb2xlcw== child"><g class="shape" ><rect x="60.000000" y="166.000000" width="334.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="227.000000" y="204.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">roles/  ·  Planner · Worker · Judge · Repair</text></g><g class="cmFscGhfY29yZS5jbGFzc2lmaWVycw== child"><g class="shape" ><rect x="434.000000" y="60.000000" width="525.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="696.500000" y="98.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">classifiers/  ·  Common · BuildSystem · BoardProfile · Flash · Runtime</text></g><g class="cmFscGhfY29yZS50b29scw== child"><g class="shape" ><rect x="434.000000" y="166.000000" width="525.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="696.500000" y="204.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">tools/</text></g><g class="cGFjay52YWxpZGF0aW9u child"><g class="shape" ><rect x="230.000000" y="473.000000" width="209.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="334.500000" y="511.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">validation_policy.yaml</text></g><g class="cGFjay5yaXNr child"><g class="shape" ><rect x="230.000000" y="579.000000" width="209.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="334.500000" y="617.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">risk_map.yaml</text></g><g class="cGFjay5wYWNrX2Nscw== child"><g class="shape" ><rect x="230.000000" y="685.000000" width="209.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="334.500000" y="723.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">classifiers.py</text></g><g class="c3RhdGUuZXZpZGVuY2U= child"><g class="shape" ><rect x="619.000000" y="473.000000" width="132.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="685.000000" y="511.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">evidence/</text></g><g class="c3RhdGUudmVyZGljdA== child"><g class="shape" ><rect x="619.000000" y="579.000000" width="132.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="685.000000" y="617.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">verdict.json</text></g><g class="c3RhdGUuZXZlbnRz child"><g class="shape" ><rect x="619.000000" y="685.000000" width="132.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="685.000000" y="723.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">events.jsonl</text></g><g class="cmVwb3MubGlzdA== child"><g class="shape" ><rect x="931.000000" y="579.000000" width="422.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1142.000000" y="617.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">augury-node · halo-node · go-sdk-otsn · iot-service · …</text></g><g class="bWNwcy5pb3Q= child"><g class="shape" ><rect x="1139.000000" y="60.000000" width="156.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1217.000000" y="98.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">augury-iot-mcp</text></g><g class="bWNwcy5ub2Rl child"><g class="shape" ><rect x="1139.000000" y="166.000000" width="156.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1217.000000" y="204.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">node-dev-mcp</text></g><g class="bWNwcy5lcA== child"><g class="shape" ><rect x="1335.000000" y="60.000000" width="167.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1418.500000" y="98.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">ep-dev-mcp</text></g><g class="bWNwcy5yYWNr child"><g class="shape" ><rect x="1335.000000" y="166.000000" width="167.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1418.500000" y="204.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">nightly-rack-mcp</text></g><g class="bWNwcy5qaWc= child"><g class="shape" ><rect x="1542.000000" y="60.000000" width="152.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1618.000000" y="98.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">ep-jig-mcp</text></g><g class="bWNwcy5saWI= child"><g class="shape" ><rect x="1542.000000" y="166.000000" width="152.000000" height="66.000000" rx="6.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="1618.000000" y="204.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">lab-signal-gear</text></g><g class="KHJhbHBoX2NvcmUgLSZndDsgcGFjaylbMF0="><marker id="mk-d2-1653372337-101091269" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#8A8F99" class="connection" stroke-width="2" /> </marker><path d="M 384.287869 292.650784 C 344.450012 340.299988 334.250000 364.700012 334.250000 410.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-1653372337-101091269)" mask="url(#d2-1653372337)" /><text x="342.000000" y="351.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">loads pack</text></g><g class="KHJhbHBoX2NvcmUgLSZndDsgc3RhdGUpWzBd"><path d="M 634.712131 292.650784 C 674.549988 340.299988 684.750000 364.700012 684.750000 410.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-1653372337-101091269)" mask="url(#d2-1653372337)" /><text x="677.000000" y="351.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">writes</text></g><g class="KHJhbHBoX2NvcmUgLSZndDsgcmVwb3MpWzBd"><path d="M 958.174558 291.969719 C 1104.750000 340.299988 1141.750000 385.899994 1141.750000 516.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-1653372337-101091269)" mask="url(#d2-1653372337)" /><text x="1116.500000" y="360.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">edits</text></g><g class="KG1jcHMgLSZndDsgc3RhdGUuZXZpZGVuY2UpWzBd"><marker id="mk-d2-1653372337-2325054339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#1E5BFF" class="connection" stroke-width="2" /> </marker><path d="M 1118.206311 292.884692 L 754.138956 472.451789" stroke="#1E5BFF" fill="none" class="connection" style="stroke-width:2;stroke-dasharray:8.000000,7.892511;" marker-end="url(#mk-d2-1653372337-2325054339)" mask="url(#d2-1653372337)" /><text x="936.000000" y="389.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">feed evidence</text></g><mask id="d2-1653372337" maskUnits="userSpaceOnUse" x="-25" y="-25" width="1804" height="861">
-<rect x="-25" y="-25" width="1804" height="861" fill="white"></rect>
-<rect x="304.000000" y="335.000000" width="76" height="21" fill="black"></rect>
-<rect x="655.000000" y="335.000000" width="44" height="21" fill="black"></rect>
-<rect x="1098.000000" y="344.000000" width="37" height="21" fill="black"></rect>
-<rect x="889.000000" y="373.000000" width="94" height="21" fill="black"></rect>
-</mask></svg></svg>
-
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 8 — VALIDATION IS A CONTRACT
-================================================================ -->
-<section class="slide tall" id="s8">
-  <div class="slide-inner fade">
-    <div class="eyebrow">Fleet safety · packs/augury_iot/validation_policy.yaml</div>
-    <h2 class="display-3">Every behavior change ships through one of three durable paths — or it does not ship.</h2>
-    <p class="body" style="margin-top:var(--space-5);max-width:62ch;">
-      "Works on my bench" is not a path. Agent judgement is not a path. The harness blocks PASS until each criterion
-      maps to a durable validation slot — and the risk class of the changed files determines which extra gates apply.
-    </p>
-    <div class="validation-grid">
-      <div class="durable-list">
-        <div class="durable" data-kind="always">
-          <div class="badge">A</div>
-          <div>
-            <div class="name">always_tested</div>
-            <div class="desc">Cheap automated check covers it: unit, static, contract, schema, secret scan, artifact hash. Runs every PR.</div>
+    <div class="compare" style="margin-top:var(--space-5); grid-template-columns:1fr 1fr;">
+      <div class="compare-col" style="padding:18px 20px;">
+        <div class="wall-num">Terminal 1 · dashboard</div>
+        <div class="term-window" style="margin-top:10px;" aria-label="Start the live dashboard">
+          <div class="term-header">
+            <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="term-title">bash</span>
+            <button type="button" class="term-copy" id="demoDashCopyBtn" data-copy="cd /home/ngurfinkel/Repos/iot-ralph-loop &amp;&amp; python -m bench_core.dashboard" aria-label="Copy dashboard command">Copy</button>
           </div>
-        </div>
-        <div class="durable" data-kind="scheduled">
-          <div class="badge">S</div>
-          <div>
-            <div class="name">scheduled_automation</div>
-            <div class="desc">Needs hardware, ODE, time. Tracked as a daily HIL / Robot / Jenkins proposal PR — not optional, not "we'll do it later".</div>
-          </div>
-        </div>
-        <div class="durable" data-kind="manual">
-          <div class="badge">M</div>
-          <div>
-            <div class="name">manual_release</div>
-            <div class="desc">Where automation isn't practical yet. Documented checklist, named owner, expected result, evidence path.</div>
-          </div>
-        </div>
-        <div class="durable" data-kind="blocked">
-          <div class="badge">×</div>
-          <div>
-            <div class="name">blocked_validation_gap</div>
-            <div class="desc">None of the above exists for this criterion. <strong style="color:var(--risk)">Hard-blocks PASS.</strong></div>
-          </div>
+          <pre class="term-pre"><span class="term-line"><span class="term-prompt">$ </span><span class="term-kw">python</span> -m bench_core.dashboard</span>
+<span class="term-line" style="color:var(--term-dim)">  → http://localhost:7532</span></pre>
         </div>
       </div>
-      <div>
-        <div class="risk-table">
-          <div class="risk-row">
-            <div class="risk-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 4 V6 M12 4 V6 M15 4 V6 M9 18 V20 M12 18 V20 M15 18 V20 M4 9 H6 M4 12 H6 M4 15 H6 M18 9 H20 M18 12 H20 M18 15 H20"/></svg></div>
-            <div>
-              <div class="risk-name">fleet_runtime_contract</div>
-              <div class="risk-pat">*/otsn/* · go-sdk-otsn · augury_node_info · augury_version</div>
-            </div>
-            <span class="chip risk">critical</span>
+      <div class="compare-col" style="padding:18px 20px;">
+        <div class="wall-num">Terminal 2 · harness run</div>
+        <div class="term-window" style="margin-top:10px;" aria-label="Start the harness">
+          <div class="term-header">
+            <span class="mac-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="term-title">bash</span>
+            <button type="button" class="term-copy" id="demoLoopCopyBtn" data-copy="cd /home/ngurfinkel/Repos/iot-ralph-loop &amp;&amp; python loop.py --spec specs/audi-sweep-frontend.yaml" aria-label="Copy run command">Copy</button>
           </div>
-          <div class="risk-row">
-            <div class="risk-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 12 H21 M9 6 V12 M15 12 V18"/><path d="M11 9 L13 9" stroke="currentColor" stroke-width="2"/></svg></div>
-            <div>
-              <div class="risk-name">deploy_brick_risk</div>
-              <div class="risk-pat">*/swupdate/* · *.swu · meta-augury · OTA · augury_update</div>
-            </div>
-            <span class="chip risk">critical</span>
-          </div>
-          <div class="risk-row">
-            <div class="risk-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="14" r="2" fill="currentColor"/><path d="M8 11 C8 9, 10 7, 12 7 C14 7, 16 9, 16 11"/><path d="M5 9 C5 6, 8 3, 12 3 C16 3, 19 6, 19 9"/></svg></div>
-            <div>
-              <div class="risk-name">ep_pairing_risk</div>
-              <div class="risk-pat">libhalo/* · augury-ep/* · *ble* · *smp* · *secure_connection*</div>
-            </div>
-            <span class="chip warn">high</span>
-          </div>
-          <div class="risk-row">
-            <div class="risk-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 14 C4 14, 3 13, 3 11 C3 9, 5 8, 6 8 C7 6, 9 5, 12 5 C15 5, 17 7, 17 9 C19 9, 21 11, 21 13 C21 15, 19 16, 18 16 H7"/><path d="M11 12 L11 18 M8 16 L11 18 L14 16"/></svg></div>
-            <div>
-              <div class="risk-name">cloud_contract_risk</div>
-              <div class="risk-pat">iot-service/* · go-sdk-cloudiot/* · *cloud_iot* · *mqtt*</div>
-            </div>
-            <span class="chip warn">high</span>
-          </div>
+          <pre class="term-pre"><span class="term-line"><span class="term-prompt">$ </span><span class="term-kw">python</span> loop.py \</span>
+<span class="term-line">    --spec specs/audi-sweep-frontend.yaml</span></pre>
         </div>
-        <p class="micro" style="margin-top:var(--space-4)">
-          Risk class drives required artifacts: rollback plan, observability plan, secret scan, OTSN validation, approval token.
-          Mapping in <span class="fileref">validation_policy.yaml · risk_class_policy</span>.
-        </p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 9 — A REAL VERDICT
-================================================================ -->
-<section class="slide tall" id="s9">
-  <div class="slide-inner fade">
-    <div class="eyebrow">A real run · state/bench-apus-mp255-port/</div>
-    <h2 class="display-3">The output of every run is a directory you can read.</h2>
-    <p class="body" style="margin-top:var(--space-5); max-width:62ch;">
-      No dashboard, no opaque memory. <span class="mono">verdict.json</span> grades each criterion against
-      its evidence files. <span class="mono">events.jsonl</span> is the append-only session log.
-      The whole run is replayable from disk by the next session — or by a different runner entirely.
-    </p>
-    <div class="verdict-grid">
-      <div class="code-anchor">
-        <div class="code-header">
-          <span><span class="fileref" style="background:rgba(255,255,255,.06);color:#C8CDD6">state/bench-apus-mp255-port/verdict.json</span></span>
-          <span>JSON</span>
-        </div>
-<pre>{
-  <span class="tok-key">"result"</span>: <span class="tok-str">"PASS"</span>,
-  <span class="tok-key">"criteria_results"</span>: [
-    {
-      <span class="tok-key">"id"</span>: <span class="tok-str">"otsn-augury-id"</span>,
-      <span class="tok-key">"ok"</span>: <span class="tok-num">true</span>,
-      <span class="tok-key">"description"</span>: <span class="tok-str">"augury_id returns ULRPM-HUB-F3733466
-                      (correct ULRPM-HUB suffix format)"</span>
-    },
-    {
-      <span class="tok-key">"id"</span>: <span class="tok-str">"otsn-node-info-json"</span>,
-      <span class="tok-key">"ok"</span>: <span class="tok-num">true</span>,
-      <span class="tok-key">"description"</span>: <span class="tok-str">"augury_node_info --json outputs valid JSON
-                      satisfying go-sdk-otsn NodeInfo shape."</span>
-    },
-    <span class="tok-cmt">// 5 more criteria — apus-service, cloud-device, cloud-data-flowing</span>
-  ],
-  <span class="tok-key">"timestamp"</span>: <span class="tok-str">"2026-05-04T05:24:50Z"</span>
-}</pre>
-      </div>
-      <div class="tree">
-<span class="dir">state/bench-apus-mp255-port/</span>
-├── <span class="acc">spec.snapshot.yaml</span>
-├── <span class="acc">prd.json</span>          <span style="color:var(--ink-mute)"># Planner output</span>
-├── <span class="acc">events.jsonl</span>      <span style="color:var(--ink-mute)"># append-only log</span>
-├── <span class="acc">phase-status.json</span> <span style="color:var(--ink-mute)"># resume point</span>
-├── <span class="dir">approvals/</span>        <span style="color:var(--ink-mute)"># HITL tokens</span>
-├── <span class="dir">drafts/</span>
-│   └── wiki-draft.md   <span style="color:var(--ink-mute)"># Karpathy</span>
-├── <span class="dir">evidence/</span>
-│   ├── build/          <span style="color:var(--ink-mute)"># 7 task outputs</span>
-│   ├── hil/            <span style="color:var(--ink-mute)"># bench probes</span>
-│   ├── judge/          <span style="color:var(--ink-mute)"># per-criterion</span>
-│   └── ssh/            <span style="color:var(--ink-mute)"># commands run</span>
-└── <span class="verdict">verdict.json</span>      <span style="color:var(--ink-mute)"># PASS / FAIL / ESCALATE</span>
-      </div>
-    </div>
-    <div class="honesty">
-      <strong>Honest framing:</strong> this verdict was produced by <span class="mono">FakeJudge</span> in <span class="mono">--simulation-mode</span> — the harness smoke test. The directory <em>shape</em> and the contract are exactly what live-bench runs produce; the evidence files in a real run carry actual command output and HIL probes.
-    </div>
-  </div>
-</section>
-
-<!-- ================================================================
-     SLIDE 10 — SELF-EVOLUTION
-================================================================ -->
-<section class="slide tall" id="s10">
-  <div class="slide-inner fade">
-    <div class="eyebrow">Self-evolution · ralph_core/tools/evolution.py</div>
-    <h2 class="display-3">Every run leaves Augury smarter — through reviewable PRs, not silent memory.</h2>
-    <p class="body" style="margin-top:var(--space-5); max-width:62ch;">
-      Karpathy's LLM-Wiki idea applied to engineering: durable facts (board quirks, repo conventions, validation gaps) become wiki proposals.
-      Tooling gaps (the worker fell back to raw SSH, manual lookup, Jenkins scraping) become MCP tool proposals.
-      Every proposal carries source evidence and lands as a human-reviewed PR.
-    </p>
-    <div class="evo-grid">
-      <div class="evo-card">
-        <span class="chip accent">Wiki evolution</span>
-        <h4 style="margin-top:var(--space-3)">Facts become reviewed knowledge.</h4>
-        <p class="body" style="font-size:var(--t-2);">Drafted to <span class="mono">state/&lt;id&gt;/drafts/wiki-proposal-&lt;slug&gt;.md</span> with required source evidence — <span class="mono">WikiProposal</span> in <span class="mono">ralph_core/tools/evolution.py</span>.</p>
-      </div>
-      <div class="evo-card">
-        <span class="chip accent">MCP evolution</span>
-        <h4 style="margin-top:var(--space-3)">Missing primitives become tool proposals.</h4>
-        <p class="body" style="font-size:var(--t-2);">When the worker shells out repeatedly, it proposes a primitive in the right place — domain-separated, never a junk drawer. Targets: <span class="mono">node-dev-mcp · ep-dev-mcp · nightly-rack-mcp · ep-jig-mcp</span>, plus shared <span class="mono">lab-signal-gear</span>, alongside the upstream <span class="mono">augury-iot-mcp</span>.</p>
-      </div>
-    </div>
-    <div class="eyebrow" style="margin-top:var(--space-5);">The closed loop · how every run leaves Augury smarter</div>
-    <div class="diagram-wrap">
-      <div class="diagram-wrap-inner">
-<?xml version="1.0" encoding="utf-8"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" data-d2-version="v0.7.1" preserveAspectRatio="xMinYMin meet" viewBox="0 0 1361 302"><svg class="d2-2880295857 d2-svg" width="1361" height="302" viewBox="-25 -25 1361 302"><rect x="-25.000000" y="-25.000000" width="1361.000000" height="302.000000" rx="0.000000" fill="#FFFFFF" class=" fill-N7" stroke-width="0" /><style type="text/css"><![CDATA[
-.d2-2880295857 .text-bold {
-	font-family: "d2-2880295857-font-bold";
-}
-@font-face {
-	font-family: d2-2880295857-font-bold;
-	src: url("data:application/font-woff;base64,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");
-}
-.d2-2880295857 .text-italic {
-	font-family: "d2-2880295857-font-italic";
-}
-@font-face {
-	font-family: d2-2880295857-font-italic;
-	src: url("data:application/font-woff;base64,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");
-}]]></style><style type="text/css"><![CDATA[.shape {
-  shape-rendering: geometricPrecision;
-  stroke-linejoin: round;
-}
-.connection {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.blend {
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-		.d2-2880295857 .fill-N1{fill:#0A0F25;}
-		.d2-2880295857 .fill-N2{fill:#676C7E;}
-		.d2-2880295857 .fill-N3{fill:#9499AB;}
-		.d2-2880295857 .fill-N4{fill:#CFD2DD;}
-		.d2-2880295857 .fill-N5{fill:#DEE1EB;}
-		.d2-2880295857 .fill-N6{fill:#EEF1F8;}
-		.d2-2880295857 .fill-N7{fill:#FFFFFF;}
-		.d2-2880295857 .fill-B1{fill:#0D32B2;}
-		.d2-2880295857 .fill-B2{fill:#0D32B2;}
-		.d2-2880295857 .fill-B3{fill:#E3E9FD;}
-		.d2-2880295857 .fill-B4{fill:#E3E9FD;}
-		.d2-2880295857 .fill-B5{fill:#EDF0FD;}
-		.d2-2880295857 .fill-B6{fill:#F7F8FE;}
-		.d2-2880295857 .fill-AA2{fill:#4A6FF3;}
-		.d2-2880295857 .fill-AA4{fill:#EDF0FD;}
-		.d2-2880295857 .fill-AA5{fill:#F7F8FE;}
-		.d2-2880295857 .fill-AB4{fill:#EDF0FD;}
-		.d2-2880295857 .fill-AB5{fill:#F7F8FE;}
-		.d2-2880295857 .stroke-N1{stroke:#0A0F25;}
-		.d2-2880295857 .stroke-N2{stroke:#676C7E;}
-		.d2-2880295857 .stroke-N3{stroke:#9499AB;}
-		.d2-2880295857 .stroke-N4{stroke:#CFD2DD;}
-		.d2-2880295857 .stroke-N5{stroke:#DEE1EB;}
-		.d2-2880295857 .stroke-N6{stroke:#EEF1F8;}
-		.d2-2880295857 .stroke-N7{stroke:#FFFFFF;}
-		.d2-2880295857 .stroke-B1{stroke:#0D32B2;}
-		.d2-2880295857 .stroke-B2{stroke:#0D32B2;}
-		.d2-2880295857 .stroke-B3{stroke:#E3E9FD;}
-		.d2-2880295857 .stroke-B4{stroke:#E3E9FD;}
-		.d2-2880295857 .stroke-B5{stroke:#EDF0FD;}
-		.d2-2880295857 .stroke-B6{stroke:#F7F8FE;}
-		.d2-2880295857 .stroke-AA2{stroke:#4A6FF3;}
-		.d2-2880295857 .stroke-AA4{stroke:#EDF0FD;}
-		.d2-2880295857 .stroke-AA5{stroke:#F7F8FE;}
-		.d2-2880295857 .stroke-AB4{stroke:#EDF0FD;}
-		.d2-2880295857 .stroke-AB5{stroke:#F7F8FE;}
-		.d2-2880295857 .background-color-N1{background-color:#0A0F25;}
-		.d2-2880295857 .background-color-N2{background-color:#676C7E;}
-		.d2-2880295857 .background-color-N3{background-color:#9499AB;}
-		.d2-2880295857 .background-color-N4{background-color:#CFD2DD;}
-		.d2-2880295857 .background-color-N5{background-color:#DEE1EB;}
-		.d2-2880295857 .background-color-N6{background-color:#EEF1F8;}
-		.d2-2880295857 .background-color-N7{background-color:#FFFFFF;}
-		.d2-2880295857 .background-color-B1{background-color:#0D32B2;}
-		.d2-2880295857 .background-color-B2{background-color:#0D32B2;}
-		.d2-2880295857 .background-color-B3{background-color:#E3E9FD;}
-		.d2-2880295857 .background-color-B4{background-color:#E3E9FD;}
-		.d2-2880295857 .background-color-B5{background-color:#EDF0FD;}
-		.d2-2880295857 .background-color-B6{background-color:#F7F8FE;}
-		.d2-2880295857 .background-color-AA2{background-color:#4A6FF3;}
-		.d2-2880295857 .background-color-AA4{background-color:#EDF0FD;}
-		.d2-2880295857 .background-color-AA5{background-color:#F7F8FE;}
-		.d2-2880295857 .background-color-AB4{background-color:#EDF0FD;}
-		.d2-2880295857 .background-color-AB5{background-color:#F7F8FE;}
-		.d2-2880295857 .color-N1{color:#0A0F25;}
-		.d2-2880295857 .color-N2{color:#676C7E;}
-		.d2-2880295857 .color-N3{color:#9499AB;}
-		.d2-2880295857 .color-N4{color:#CFD2DD;}
-		.d2-2880295857 .color-N5{color:#DEE1EB;}
-		.d2-2880295857 .color-N6{color:#EEF1F8;}
-		.d2-2880295857 .color-N7{color:#FFFFFF;}
-		.d2-2880295857 .color-B1{color:#0D32B2;}
-		.d2-2880295857 .color-B2{color:#0D32B2;}
-		.d2-2880295857 .color-B3{color:#E3E9FD;}
-		.d2-2880295857 .color-B4{color:#E3E9FD;}
-		.d2-2880295857 .color-B5{color:#EDF0FD;}
-		.d2-2880295857 .color-B6{color:#F7F8FE;}
-		.d2-2880295857 .color-AA2{color:#4A6FF3;}
-		.d2-2880295857 .color-AA4{color:#EDF0FD;}
-		.d2-2880295857 .color-AA5{color:#F7F8FE;}
-		.d2-2880295857 .color-AB4{color:#EDF0FD;}
-		.d2-2880295857 .color-AB5{color:#F7F8FE;}.appendix text.text{fill:#0A0F25}.md{--color-fg-default:#0A0F25;--color-fg-muted:#676C7E;--color-fg-subtle:#9499AB;--color-canvas-default:#FFFFFF;--color-canvas-subtle:#EEF1F8;--color-border-default:#0D32B2;--color-border-muted:#0D32B2;--color-neutral-muted:#EEF1F8;--color-accent-fg:#0D32B2;--color-accent-emphasis:#0D32B2;--color-attention-subtle:#676C7E;--color-danger-fg:red;}.sketch-overlay-B1{fill:url(#streaks-darker-d2-2880295857);mix-blend-mode:lighten}.sketch-overlay-B2{fill:url(#streaks-darker-d2-2880295857);mix-blend-mode:lighten}.sketch-overlay-B3{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-B4{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-B5{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-B6{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-AA2{fill:url(#streaks-dark-d2-2880295857);mix-blend-mode:overlay}.sketch-overlay-AA4{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-AA5{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-AB4{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-AB5{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-N1{fill:url(#streaks-darker-d2-2880295857);mix-blend-mode:lighten}.sketch-overlay-N2{fill:url(#streaks-dark-d2-2880295857);mix-blend-mode:overlay}.sketch-overlay-N3{fill:url(#streaks-normal-d2-2880295857);mix-blend-mode:color-burn}.sketch-overlay-N4{fill:url(#streaks-normal-d2-2880295857);mix-blend-mode:color-burn}.sketch-overlay-N5{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-N6{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.sketch-overlay-N7{fill:url(#streaks-bright-d2-2880295857);mix-blend-mode:darken}.light-code{display: block}.dark-code{display: none}]]></style><g class="YmVuY2g="><g class="shape" ><rect x="0.000000" y="105.000000" width="116.000000" height="66.000000" rx="8.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="58.000000" y="143.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">Bench run</text></g><g class="ZXZpZGVuY2U="><g class="shape" ><rect x="266.000000" y="63.000000" width="176.000000" height="66.000000" rx="8.000000" stroke="#0E1116" fill="#FFFFFF" style="stroke-width:1;" /></g><text x="354.000000" y="101.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">Evidence collected</text></g><g class="d2lraQ=="><g class="shape" ><rect x="608.000000" y="0.000000" width="181.000000" height="66.000000" rx="8.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="698.500000" y="38.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">Wiki proposal draft</text></g><g class="bWNw"><g class="shape" ><rect x="592.000000" y="126.000000" width="212.000000" height="66.000000" rx="8.000000" stroke="#8A8F99" fill="#F8F7F4" style="stroke-width:1;" /></g><text x="698.000000" y="164.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">MCP tool proposal draft</text></g><g class="cmV2aWV3"><g class="shape" ><rect x="954.000000" y="63.000000" width="119.000000" height="66.000000" rx="8.000000" stroke="#1E5BFF" fill="#EAF1FF" style="stroke-width:2;" /></g><text x="1013.500000" y="101.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">Review PR</text></g><g class="bWVyZ2U="><g class="shape" ><rect x="1223.000000" y="105.000000" width="88.000000" height="66.000000" rx="8.000000" stroke="#1E5BFF" fill="#EAF1FF" style="stroke-width:2;" /></g><text x="1267.000000" y="143.500000" fill="#0E1116" class="text-bold" style="text-anchor:middle;font-size:16px">Merge</text></g><g class="KGJlbmNoIC0mZ3Q7IGV2aWRlbmNlKVswXQ=="><marker id="mk-d2-2880295857-101091269" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#8A8F99" class="connection" stroke-width="2" /> </marker><path d="M 117.428636 119.542836 C 176.000000 100.800003 206.000000 96.000000 262.500000 96.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KGV2aWRlbmNlIC0mZ3Q7IHdpa2kpWzBd"><path d="M 440.400018 62.461531 C 501.399994 39.000000 535.099976 33.000000 604.000000 33.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KGV2aWRlbmNlIC0mZ3Q7IG1jcClbMF0="><path d="M 440.400018 129.538469 C 501.399994 153.000000 532.000000 159.000000 588.500000 159.000000" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KHdpa2kgLSZndDsgcmV2aWV3KVswXQ=="><path d="M 791.000000 33.000000 C 861.099976 33.000000 894.000000 40.000000 950.375267 66.308458" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KG1jcCAtJmd0OyByZXZpZXcpWzBd"><path d="M 805.500000 159.000000 C 864.000000 159.000000 894.000000 152.000000 950.375267 125.691542" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KHJldmlldyAtJmd0OyBtZXJnZSlbMF0="><path d="M 1075.000000 96.000000 C 1133.000000 96.000000 1163.000000 101.199997 1219.220655 120.689827" stroke="#8A8F99" fill="none" class="connection" style="stroke-width:2;" marker-end="url(#mk-d2-2880295857-101091269)" mask="url(#d2-2880295857)" /></g><g class="KG1lcmdlIC0mZ3Q7IGJlbmNoKVswXQ=="><marker id="mk-d2-2880295857-2325054339" markerWidth="10.000000" markerHeight="12.000000" refX="7.000000" refY="6.000000" viewBox="0.000000 0.000000 10.000000 12.000000" orient="auto" markerUnits="userSpaceOnUse"> <polygon points="0.000000,0.000000 10.000000,6.000000 0.000000,12.000000" fill="#1E5BFF" class="connection" stroke-width="2" /> </marker><path d="M 1227.505181 171.828727 C 1164.199951 228.100006 1121.099976 242.500000 1080.750000 242.500000 C 1040.400024 242.500000 986.599976 242.500000 946.250000 242.500000 C 905.900024 242.500000 842.799988 242.500000 788.500000 242.500000 C 734.200012 242.500000 661.799988 242.500000 607.500000 242.500000 C 553.200012 242.500000 484.399994 242.500000 435.500000 242.500000 C 386.600006 242.500000 173.000000 228.100006 103.733041 172.686433" stroke="#1E5BFF" fill="none" class="connection" style="stroke-width:2;stroke-dasharray:8.000000,7.892511;" marker-end="url(#mk-d2-2880295857-2325054339)" mask="url(#d2-2880295857)" /><text x="667.000000" y="248.000000" fill="#676C7E" class="text-italic fill-N2" style="text-anchor:middle;font-size:16px">next run benefits</text></g><mask id="d2-2880295857" maskUnits="userSpaceOnUse" x="-25" y="-25" width="1361" height="302">
-<rect x="-25" y="-25" width="1361" height="302" fill="white"></rect>
-<rect x="610.000000" y="232.000000" width="114" height="21" fill="black"></rect>
-</mask></svg></svg>
       </div>
     </div>
     <p class="micro" style="margin-top:var(--space-5);">
-      Pattern from
-      <a class="chip" href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener">Karpathy · LLM Wiki</a>
-      Three layers: raw sources → wiki → schema. Maintenance burden on the LLM, sourcing and review on the human.
+      Dashboard at <span class="mono">localhost:7532</span> · phases update live · evidence in <span class="fileref">state/&lt;task-id&gt;/</span> · add <span class="mono">--simulation-mode</span> for a safe dry-run.
     </p>
   </div>
 </section>
 
 <!-- ================================================================
-     SLIDE 11 — COMPOSITION + ASK
+     SLIDE 6 — LIVE DEMO (THE CORE)
 ================================================================ -->
-<section class="slide tall" id="s11">
+<section class="slide tall" id="s6">
   <div class="slide-inner fade">
-    <div class="eyebrow">Composition · the ask</div>
-    <h2 class="display-3">Complementary to Agentic DITC, not a replacement.</h2>
-    <p class="body" style="margin-top:var(--space-5); max-width:62ch;">
-      Serge's <em>Agentic DITC</em> is the org-wide developer-in-the-center vision.
-      <span class="mono">iot-ralph-loop</span> is its hardware-IoT realization — same shape, different constraints.
+    <div class="eyebrow">Live demo · ~20 min</div>
+    <h2 class="display-3">Spec → run → verdict on bench Node 2 → forced failure → self-repair.</h2>
+    <p class="body" style="margin-top:var(--space-5); max-width:64ch;">
+      Slides cue the story; proof is <strong>terminal + bench</strong>. Narrate state deltas — not every phase name.
     </p>
-    <div class="compare">
-      <div class="compare-col">
-        <div class="scope">Cloud / full-stack</div>
-        <h4>Agentic DITC <span class="chip">Serge Krul · 2026-01</span></h4>
-        <ul>
-          <li>Design-review 2.0 — DR as machine-readable spec</li>
-          <li>Implementation orchestration — multiple specialised agents</li>
-          <li>Production excellence — ownership, observability, automation</li>
-          <li>"Pit of success" defaults across the cloud stack</li>
-        </ul>
+    <ol class="body" style="margin-top:var(--space-6); max-width:58ch; padding-left:1.25rem; line-height:1.65;">
+      <li style="margin-bottom:var(--space-4);">Show <span class="mono">spec</span>: task id, HIL target, <span class="mono">done_criteria</span> — the contract.</li>
+      <li style="margin-bottom:var(--space-4);">Run to <span class="mono">verdict.json</span> <strong>PASS</strong> with evidence from <strong>bench Node 2</strong>.</li>
+      <li style="margin-bottom:var(--space-4);">Trigger a <strong>controlled failure</strong>; walk <strong>self-repair</strong> (classifiers → repair → worker → judge) with cited evidence.</li>
+    </ol>
+    <p class="micro" style="margin-top:var(--space-6);">
+      Run directory shape: <span class="fileref">state/&lt;task-id&gt;/</span>
+      · <span class="fileref">evidence/</span> · <span class="fileref">verdict.json</span> · <span class="fileref">events.jsonl</span>
+    </p>
+  </div>
+</section>
+
+<!-- ================================================================
+     SLIDE 7 — TAKEAWAYS + NEXT STEPS
+================================================================ -->
+<section class="slide tall" id="s7">
+  <div class="slide-inner fade">
+    <div class="eyebrow">Takeaways</div>
+    <h2 class="display-3">Surprise · failure · asks.</h2>
+    <div class="walls" style="margin-top:var(--space-6);">
+      <div class="wall">
+        <div class="wall-num">Surprise</div>
+        <div class="wall-title">What we didn’t expect.</div>
+        <p class="wall-body">Fill live: better or worse than you assumed.</p>
       </div>
-      <div class="compare-col">
-        <div class="scope">Hardware / IoT</div>
-        <h4>iot-ralph-loop <span class="chip accent">this work</span></h4>
-        <ul>
-          <li>Multi-repo task spec — gateway, EP, SDKs, services move together</li>
-          <li>HIL phases — read-only probes + HITL-gated deploy</li>
-          <li>Fleet-safety risk classes — OTSN, brick, BLE pairing, cloud contract</li>
-          <li>Classifier registry over slot taxonomy + domain-separated dev MCPs (node, EP, rack, jig)</li>
-        </ul>
+      <div class="wall">
+        <div class="wall-num">Rough edge</div>
+        <div class="wall-title">One honest gap.</div>
+        <p class="wall-body">Flaky gate, slow phase, noisy log, missing primitive — say it. Credibility &gt; polish.</p>
+      </div>
+      <div class="wall">
+        <div class="wall-num">Asks</div>
+        <div class="wall-title">What you need from the room.</div>
+        <p class="wall-body">Owners, policy, MCP/tooling, or a tight pilot to prove value.</p>
       </div>
     </div>
-    <div class="ask">
-      <h3>What I'm asking the room for.</h3>
-      <ul>
-        <li>Adopt the spec → evidence → verdict shape where it fits — so we share an evidence schema.</li>
-        <li>Contribute MCP primitives. Every "raw SSH / scrape Jenkins" fallback can become a reviewed tool.</li>
-        <li>Pair on one wiki convention so durable knowledge is searchable across cloud and hardware.</li>
-        <li>Pilot one cross-cutting task (cloud ↔ device contract) to find the seams together.</li>
-      </ul>
-    </div>
-    <button class="appendix-toggle" id="appendixToggle" aria-expanded="false" aria-controls="appendix">
-      <span>Open the code-deep appendix</span>
+    <p class="micro" style="margin-top:var(--space-7);">
+      Bar: <strong>one live moment</strong> + <strong>one insight</strong> they still believe tomorrow.
+    </p>
+    <button class="appendix-toggle" id="appendixToggle" aria-expanded="false" aria-controls="appendix" style="margin-top:var(--space-6);">
+      <span>Open code-deep appendix</span>
       <span class="mono" style="font-size:11px;color:var(--ink-mute);">↓</span>
     </button>
   </div>
 </section>
+
+
+
+<!-- ================================================================
+     SLIDE 8 — WHAT'S NEXT
+================================================================ -->
+<section class="slide tall" id="s8">
+  <div class="slide-inner fade">
+    <div class="eyebrow">What's next</div>
+    <h2 class="display-3">The tool might be replaced.<br>The knowledge won't.</h2>
+    <div class="walls" style="grid-template-columns:repeat(2,1fr); margin-top:var(--space-6);">
+      <div class="wall">
+        <div class="wall-num">Q · Sustainability</div>
+        <p class="wall-title">Won't this be replaced tomorrow by an off-the-shelf product?</p>
+        <p class="wall-body">
+          The <strong>tool</strong> might be — but every run leaves Augury with durable artifacts:
+          validated wiki entries, evidence schema, classifier packs, and a shared gate language.
+          Those survive any model swap or SaaS pivot. <em>The knowledge compounds regardless of what runs it.</em>
+        </p>
+      </div>
+      <div class="wall">
+        <div class="wall-num">Q · Scope</div>
+        <p class="wall-title">What is being done with this currently?</p>
+        <p class="wall-body">
+          Running today against <strong>bench Node 2</strong> (MP255 ULRPM porting, gateway firmware, EP BLE flows).
+          <strong>Next step:</strong> implement the same spec → evidence → verdict loop across the <em>entire IoT group</em> — one shared knowledge layer, one shared gate language, every team's board profiles in the pack system.
+        </p>
+      </div>
+    </div>
+    <p class="micro" style="margin-top:var(--space-7);">
+      The harness is the discipline, not the product — and discipline transfers.
+    </p>
+  </div>
+</section>
+
 
 <!-- ================================================================
      APPENDIX (collapsible)
 ================================================================ -->
 <aside class="appendix" id="appendix">
   <div class="appendix-inner">
-    <div class="eyebrow">Appendix · code-deep reference</div>
-    <h2>Where each claim lives in the repo.</h2>
+    <div class="eyebrow">Appendix · code reference</div>
+    <h2>Where claims live in-repo.</h2>
     <p class="body" style="max-width:64ch;">
-      Open <span class="mono">~/Repos/iot-ralph-loop</span> alongside the deck — every excerpt below is a copy of the real file. Line counts and shapes match.
+      Open <span class="mono">~/Repos/iot-ralph-loop</span> beside this deck. Excerpts below match the repo; line counts and shapes align.
     </p>
 
     <h3>Tech stack — real dependencies</h3>
@@ -1825,12 +1371,12 @@ repo_loading_policy:
 ================================================================ -->
 <nav class="nav" aria-label="Slide navigation">
   <button onclick="prevSlide()" aria-label="Previous slide">← Prev</button>
-  <span class="counter" id="counter">01 / 11</span>
+  <span class="counter" id="counter">01 / 08</span>
   <button class="primary" onclick="nextSlide()" aria-label="Next slide">Next →</button>
 </nav>
 
 <script>
-  const slides = [...document.querySelectorAll('.slide')];
+  const slides = [...document.querySelectorAll('section.slide')];
   const dotsHost = document.getElementById('dots');
   slides.forEach(() => {
     const d = document.createElement('span');
@@ -1890,11 +1436,28 @@ repo_loading_policy:
   toggle.addEventListener('click', () => {
     const open = appendix.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.querySelector('span').textContent = open ? 'Close appendix' : 'Open the code-deep appendix';
+    toggle.querySelector('span').textContent = open ? 'Close appendix' : 'Open code-deep appendix';
     if (open) {
       setTimeout(() => appendix.scrollIntoView({behavior: 'smooth'}), 50);
     }
   });
+
+  // Demo slide: copy one-liner to clipboard
+  const demoLoopCopyBtn = document.getElementById('demoLoopCopyBtn');
+  if (demoLoopCopyBtn) {
+    const defaultLabel = demoLoopCopyBtn.textContent.trim();
+    demoLoopCopyBtn.addEventListener('click', async () => {
+      const text = demoLoopCopyBtn.getAttribute('data-copy');
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        demoLoopCopyBtn.textContent = 'Copied';
+      } catch {
+        demoLoopCopyBtn.textContent = 'Copy failed';
+      }
+      setTimeout(() => { demoLoopCopyBtn.textContent = defaultLabel; }, 2000);
+    });
+  }
 
   // Glean export-as-PDF integration if present
   if (window.GleanBridge) {

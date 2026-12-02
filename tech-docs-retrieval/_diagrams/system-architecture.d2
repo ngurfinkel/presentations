@@ -1,0 +1,75 @@
+direction: down
+
+classes: {
+  container: {
+    style.fill: "#FFFFFF"
+    style.stroke: "#0E1116"
+    style.stroke-width: 1
+    style.border-radius: 10
+    style.font-color: "#0E1116"
+  }
+  child: {
+    style.fill: "#F8F7F4"
+    style.stroke: "#8A8F99"
+    style.stroke-width: 1
+    style.border-radius: 6
+    style.font-color: "#0E1116"
+  }
+  highlight: {
+    style.fill: "#EAF1FF"
+    style.stroke: "#1E5BFF"
+    style.stroke-width: 2
+    style.border-radius: 10
+    style.font-color: "#0E1116"
+  }
+}
+
+ralph_core: ralph_core/ {
+  class: container
+  grid-columns: 2
+  pm: phase_machine.py { class: child }
+  roles: "roles/  ·  Planner · Worker · Judge · Repair" { class: child }
+  classifiers: "classifiers/  ·  Common · BuildSystem · BoardProfile · Flash · Runtime" { class: child }
+  tools: tools/ { class: child }
+}
+
+pack: packs/augury_iot/ {
+  class: container
+  grid-columns: 1
+  validation: validation_policy.yaml { class: child }
+  risk: risk_map.yaml { class: child }
+  pack_cls: classifiers.py { class: child }
+}
+
+state: state/<task-id>/ {
+  class: container
+  grid-columns: 1
+  evidence: evidence/ { class: child }
+  verdict: verdict.json { class: child }
+  events: events.jsonl { class: child }
+}
+
+repos: Repos under harness control {
+  class: container
+  grid-columns: 1
+  list: "augury-node · halo-node · go-sdk-otsn · iot-service · …" { class: child }
+}
+
+mcps: MCP tool surface {
+  class: highlight
+  grid-columns: 3
+  iot: augury-iot-mcp { class: child }
+  node: node-dev-mcp { class: child }
+  ep: ep-dev-mcp { class: child }
+  rack: nightly-rack-mcp { class: child }
+  jig: ep-jig-mcp { class: child }
+  lib: lab-signal-gear { class: child }
+}
+
+ralph_core -> pack: loads pack { style.stroke: "#8A8F99" }
+ralph_core -> state: writes { style.stroke: "#8A8F99" }
+ralph_core -> repos: edits { style.stroke: "#8A8F99" }
+mcps -> state.evidence: feed evidence {
+  style.stroke: "#1E5BFF"
+  style.stroke-dash: 4
+}
